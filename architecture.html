@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Health Campus & Hospital 3D Architectural Masterplan</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 Pro CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Three.js and OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- GSAP for Smooth Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --emerald: #10b981;
+            --rose: #f43f5e;
+            --amber: #f59e0b;
+            --indigo: #6366f1;
+            --bg-dark: #070b14;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: #f1f5f9;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            user-select: none;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* Glassmorphic UI */
+        .glass-panel {
+            background: rgba(11, 19, 38, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.05);
+        }
+
+        .glass-button {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-button:hover {
+            background: rgba(56, 189, 248, 0.25);
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.25);
+        }
+
+        .glass-button.active {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(2, 132, 199, 0.95));
+            border-color: #38bdf8;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+            color: #ffffff;
+        }
+
+        .glass-button-danger.active {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.95), rgba(190, 18, 60, 0.95));
+            border-color: #fb7185;
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.6);
+            color: #ffffff;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 9999px;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* FPS Crosshair */
+        #fps-crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            pointer-events: none;
+            z-index: 30;
+            display: none;
+        }
+
+        #fps-crosshair::before,
+        #fps-crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(56, 189, 248, 0.85);
+            box-shadow: 0 0 6px #38bdf8;
+        }
+
+        #fps-crosshair::before {
+            top: 6px;
+            left: 0;
+            width: 14px;
+            height: 2px;
+        }
+
+        #fps-crosshair::after {
+            top: 0;
+            left: 6px;
+            width: 2px;
+            height: 14px;
+        }
+
+        /* Pulsing & Flash Animation */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgba(56, 189, 248, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+            }
+        }
+
+        .badge-pulse {
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes emergency-flash {
+
+            0%,
+            100% {
+                background-color: rgba(244, 63, 94, 0.15);
+                border-color: rgba(244, 63, 94, 0.8);
+            }
+
+            50% {
+                background-color: rgba(244, 63, 94, 0.4);
+                border-color: #fda4af;
+            }
+        }
+
+        .emergency-mode-active {
+            animation: emergency-flash 1.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="relative select-none">
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- FPS Mode Crosshair -->
+    <div id="fps-crosshair"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-overlay"
+        class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#070b14] transition-all duration-700">
+        <div class="relative flex items-center justify-center mb-6">
+            <div
+                class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white text-3xl shadow-2xl shadow-sky-500/40 badge-pulse">
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+            <div class="absolute -inset-3 rounded-3xl border border-sky-500/30 animate-spin"
+                style="animation-duration: 6s;"></div>
+        </div>
+        <h2 class="text-xl font-bold tracking-tight text-white mb-2">Agentic HEALTH CAMPUS 3D</h2>
+        <p id="loading-status" class="text-xs text-sky-400/80 mono mb-5">Constructing Real Architectural Reception, Upper MRI, Smart Lifts & Campus...</p>
+        <div class="w-64 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="loading-bar" class="w-full h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-emerald-400">
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+    <header
+        class="absolute top-3 left-4 right-4 z-20 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 pointer-events-none">
+
+        <!-- Hospital Branding -->
+        <div class="glass-panel px-4 py-2.5 rounded-2xl pointer-events-auto flex items-center gap-3.5 shadow-2xl">
+            <div
+                class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white text-xl shadow-lg shadow-sky-500/30">
+                <i class="fa-solid fa-hospital"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-base md:text-lg font-extrabold tracking-tight text-white">Agentic HEALTH INSTITUTE</h1>
+                    <span
+                        class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                        DESIGNER RECEPTION • UPPER MRI • SMART LIFT
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 flex items-center gap-2">
+                    <span>Ground Grand Reception Lounge</span> • <span>F1 Upper 3T MRI</span> • <span>Interactive Human Walk & Lifts</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Real-Time Metrics & Live Status Bar -->
+        <div
+            class="glass-panel px-4 py-2 rounded-2xl pointer-events-auto flex flex-wrap items-center gap-4 text-xs text-slate-300 shadow-2xl">
+
+            <!-- Campus Parking -->
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-square-parking text-emerald-400 text-sm"></i>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold">Campus Parking</span>
+                    <span class="text-xs font-bold text-white"><strong class="text-emerald-400">92</strong> / 360
+                        Free</span>
+                </div>
+            </div>
+
+            <div class="w-px h-6 bg-slate-700/60 hidden sm:block"></div>
+
+            <!-- Smart Reception Lift Live Status -->
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-elevator text-indigo-400 text-sm"></i>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-400 uppercase font-semibold">Reception Lift</span>
+                    <span class="text-xs font-bold text-indigo-300 mono" id="header-lift-status">Ground Floor (G) • Ready</span>
+                </div>
+            </div>
+
+            <div class="w-px h-6 bg-slate-700/60 hidden md:block"></div>
+
+            <!-- Human Walk Mode Toggle Button -->
+            <button onclick="toggleHumanWalkMode()" id="btn-human-walk-top"
+                title="Switch between 3D Drone & First-Person Human Walk"
+                class="glass-button px-3.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-2 border-emerald-500/40">
+                <i class="fa-solid fa-person-walking text-emerald-400"></i>
+                <span id="human-walk-text">Enter Human Walk</span>
+            </button>
+
+            <!-- Audio & Sound Toggle -->
+            <button onclick="toggleAudio()" id="btn-audio" title="Toggle Sound Feedback"
+                class="glass-button w-8 h-8 rounded-xl flex items-center justify-center text-slate-300 hover:text-white">
+                <i id="audio-icon" class="fa-solid fa-volume-high text-sky-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HUMAN FIRST-PERSON HUD CONTROLS ==================== -->
+    <div id="human-hud"
+        class="absolute top-20 left-1/2 -translate-x-1/2 z-30 glass-panel px-5 py-2.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center gap-4 hidden pointer-events-auto">
+        <div class="flex items-center gap-2">
+            <div class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></div>
+            <span class="text-xs font-bold text-white uppercase tracking-wider">Human Walk Mode</span>
+        </div>
+        <div class="w-px h-5 bg-slate-700"></div>
+        <span class="text-xs text-sky-300 mono" id="human-pos-indicator">Ground Floor (G) • Reception Lounge</span>
+        <div class="w-px h-5 bg-slate-700"></div>
+
+        <!-- Interactive Lift Call / Panel Button when in Walk Mode -->
+        <button onclick="openElevatorPanelModal()"
+            class="px-3 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg shadow-indigo-500/30">
+            <i class="fa-solid fa-elevator"></i> Use Smart Lift
+        </button>
+
+        <button onclick="toggleHumanWalkMode()"
+            class="px-2.5 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-xs font-bold text-white transition-colors">
+            Exit Walk
+        </button>
+    </div>
+
+    <!-- On-Screen Virtual Walking D-Pad -->
+    <div id="virtual-walk-pad"
+        class="absolute bottom-6 left-6 z-30 glass-panel p-3 rounded-2xl shadow-2xl border border-sky-500/30 flex flex-col items-center gap-1.5 hidden pointer-events-auto">
+        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Walk Controller</div>
+        <button onmousedown="startWalkMove('forward')" onmouseup="stopWalkMove()"
+            class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-bold text-sm flex items-center justify-center active:scale-95 shadow">
+            <i class="fa-solid fa-chevron-up"></i>
+        </button>
+        <div class="flex items-center gap-1.5">
+            <button onmousedown="startWalkMove('left')" onmouseup="stopWalkMove()"
+                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-bold text-sm flex items-center justify-center active:scale-95 shadow">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button onmousedown="startWalkMove('backward')" onmouseup="stopWalkMove()"
+                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-bold text-sm flex items-center justify-center active:scale-95 shadow">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <button onmousedown="startWalkMove('right')" onmouseup="stopWalkMove()"
+                class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-sky-600 text-white font-bold text-sm flex items-center justify-center active:scale-95 shadow">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+        <button onclick="toggleSprint()" id="btn-sprint-toggle"
+            class="mt-1 px-3 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-[10px] font-bold text-slate-300 hover:text-white transition-colors w-full">
+            Sprint: Off
+        </button>
+    </div>
+
+    <!-- Automated Journey Banner -->
+    <div id="journey-banner"
+        class="absolute top-36 left-1/2 -translate-x-1/2 z-30 glass-panel px-6 py-3 rounded-2xl shadow-2xl border border-sky-500/40 flex flex-col items-center gap-1.5 hidden pointer-events-auto">
+        <div class="flex items-center gap-2 text-xs font-bold text-sky-400">
+            <i class="fa-solid fa-route fa-spin"></i>
+            <span id="journey-title">EXPERIENCING HUMAN JOURNEY</span>
+        </div>
+        <div class="text-xs font-semibold text-white" id="journey-desc">
+            Walking through Reception ➔ Taking Smart Lift ➔ Arriving at Upper MRI
+        </div>
+        <div class="w-72 h-1 bg-slate-800 rounded-full overflow-hidden mt-1">
+            <div id="journey-progress-bar" class="w-1/3 h-full bg-sky-400 transition-all duration-300"></div>
+        </div>
+    </div>
+
+    <!-- ==================== SMART ELEVATOR INSIDE CABIN CONTROLLER MODAL ==================== -->
+    <div id="elevator-panel-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div
+            class="relative w-full max-w-sm mx-4 glass-panel p-6 rounded-3xl shadow-2xl border border-indigo-500/40 transform scale-95 transition-transform duration-300">
+            <button onclick="closeElevatorPanelModal()"
+                class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div
+                    class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-elevator"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 mono">Smart Elevator
+                        Cabin A</span>
+                    <h3 class="text-base font-bold text-white">Select Destination Floor</h3>
+                </div>
+            </div>
+
+            <!-- Floor Button Matrix -->
+            <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+                <button onclick="rideElevatorToFloor(7)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-amber-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-helicopter mr-1.5 text-amber-400"></i>Roof Helipad</span>
+                    <span class="mono font-bold text-amber-300">R</span>
+                </button>
+                <button onclick="rideElevatorToFloor(6)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-teal-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-utensils mr-1.5 text-teal-400"></i>Admin & Cafe</span>
+                    <span class="mono font-bold text-teal-300">F6</span>
+                </button>
+                <button onclick="rideElevatorToFloor(5)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-purple-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-person-walking mr-1.5 text-purple-400"></i>Rehab & Gym</span>
+                    <span class="mono font-bold text-purple-300">F5</span>
+                </button>
+                <button onclick="rideElevatorToFloor(4)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-amber-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-crown mr-1.5 text-amber-400"></i>VIP Suites</span>
+                    <span class="mono font-bold text-amber-300">F4</span>
+                </button>
+                <button onclick="rideElevatorToFloor(3)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-indigo-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-bed mr-1.5 text-indigo-400"></i>Semi-Private</span>
+                    <span class="mono font-bold text-indigo-300">F3</span>
+                </button>
+                <button onclick="rideElevatorToFloor(2)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-heart-pulse mr-1.5 text-rose-400"></i>Surgery & ICU</span>
+                    <span class="mono font-bold text-rose-300">F2</span>
+                </button>
+                <button onclick="rideElevatorToFloor(1)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-sky-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-x-ray mr-1.5 text-sky-400"></i>Upper MRI & Rad</span>
+                    <span class="mono font-bold text-sky-300">F1</span>
+                </button>
+                <button onclick="rideElevatorToFloor(0)"
+                    class="p-2.5 rounded-xl bg-slate-800 hover:bg-emerald-600 hover:text-white border border-slate-700 text-left transition-all flex items-center justify-between">
+                    <span><i class="fa-solid fa-hospital mr-1.5 text-emerald-400"></i>Grand Reception</span>
+                    <span class="mono font-bold text-emerald-300">G</span>
+                </button>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center">
+                Click any floor button to ride the elevator cabin smoothly with realistic motion & arrival chime.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== LEFT FLOATING SIDEBAR: FLOOR & CAMPUS MATRIX ==================== -->
+    <aside id="left-sidebar"
+        class="absolute top-20 left-4 z-20 flex flex-col gap-2.5 w-60 max-h-[calc(100vh-6.5rem)] overflow-y-auto glass-panel p-3 rounded-2xl shadow-2xl">
+
+        <!-- Tab Switcher: FLOORS vs 16 BLOCKS -->
+        <div class="flex rounded-xl bg-slate-900/80 p-1 border border-slate-700/60">
+            <button onclick="switchTab('floors')" id="tab-floors"
+                class="w-1/2 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-white shadow-md">
+                <i class="fa-solid fa-layer-group mr-1.5"></i>Tower Floors
+            </button>
+            <button onclick="switchTab('blocks')" id="tab-blocks"
+                class="w-1/2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                <i class="fa-solid fa-border-all mr-1.5"></i>16 Blocks
+            </button>
+        </div>
+
+        <!-- TAB 1: TOWER FLOORS LIST -->
+        <div id="panel-floors" class="flex flex-col gap-1.5">
+            <div
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-0.5 flex justify-between items-center">
+                <span>Elevator & Floor View</span>
+                <span class="mono text-sky-400 text-[11px]" id="current-floor-indicator">ALL</span>
+            </div>
+
+            <!-- Full Building -->
+            <button onclick="selectFloor('ALL')" id="btn-floor-ALL"
+                class="glass-button active w-full py-2 px-3 rounded-xl text-xs font-semibold text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-building text-sky-400 mr-2.5"></i>Full Campus
+                    Tower</span>
+                <span class="text-[10px] bg-slate-800/90 px-2 py-0.5 rounded text-sky-300 mono">ALL</span>
+            </button>
+
+            <!-- Helipad & Roof -->
+            <button onclick="selectFloor(7)" id="btn-floor-7"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-helicopter text-amber-300 mr-2.5"></i>Roof &
+                    Helipad</span>
+                <span class="text-[10px] text-slate-400 mono">R (F7)</span>
+            </button>
+
+            <!-- Floor 6: Admin & Dining -->
+            <button onclick="selectFloor(6)" id="btn-floor-6"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-utensils text-teal-400 mr-2.5"></i>Admin &
+                    Cafeteria</span>
+                <span class="text-[10px] text-slate-400 mono">F6</span>
+            </button>
+
+            <!-- Floor 5: Rehab & Day Surgery -->
+            <button onclick="selectFloor(5)" id="btn-floor-5"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i
+                        class="fa-solid fa-person-walking-rehab text-purple-400 mr-2.5"></i>Rehab & Surgery</span>
+                <span class="text-[10px] text-slate-400 mono">F5</span>
+            </button>
+
+            <!-- Floor 4: VIP & Deluxe Wards -->
+            <button onclick="selectFloor(4)" id="btn-floor-4"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-crown text-amber-400 mr-2.5"></i>VIP Deluxe
+                    Suites</span>
+                <span class="text-[10px] text-slate-400 mono">F4</span>
+            </button>
+
+            <!-- Floor 3: Semi-Private Wards -->
+            <button onclick="selectFloor(3)" id="btn-floor-3"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-bed text-indigo-400 mr-2.5"></i>Semi-Private
+                    Wards</span>
+                <span class="text-[10px] text-slate-400 mono">F3</span>
+            </button>
+
+            <!-- Floor 2: Surgical & ICU -->
+            <button onclick="selectFloor(2)" id="btn-floor-2"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-heart-pulse text-rose-400 mr-2.5"></i>OT Theatres
+                    & ICU</span>
+                <span class="text-[10px] text-slate-400 mono">F2</span>
+            </button>
+
+            <!-- Floor 1: Upper Radiology & 3T MRI Lab -->
+            <button onclick="selectFloor(1)" id="btn-floor-1"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-x-ray text-sky-400 mr-2.5"></i>Upper Radiology &
+                    MRI</span>
+                <span class="text-[10px] text-slate-400 mono">F1</span>
+            </button>
+
+            <!-- Ground Floor: Grand Reception & Lobby -->
+            <button onclick="selectFloor(0)" id="btn-floor-0"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-medium text-left flex items-center justify-between">
+                <span class="flex items-center"><i class="fa-solid fa-hospital-user text-emerald-400 mr-2.5"></i>Grand
+                    Reception & Lobby</span>
+                <span class="text-[10px] text-slate-400 mono">G</span>
+            </button>
+        </div>
+
+        <!-- TAB 2: 16 BLOCKS (B1 to B16) -->
+        <div id="panel-blocks" class="flex flex-col gap-2 hidden">
+            <div
+                class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 flex justify-between items-center">
+                <span>4x4 Campus Matrix</span>
+                <span class="text-[10px] text-emerald-400">16 Blocks</span>
+            </div>
+
+            <!-- Mini 4x4 Grid -->
+            <div class="grid grid-cols-4 gap-1.5 p-2 rounded-xl bg-slate-900/90 border border-slate-700/60 text-center">
+                <button onclick="focusOnCampusBlock(1)" id="grid-b1"
+                    class="py-2 rounded-lg bg-emerald-950/80 hover:bg-emerald-600/50 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
+                    B1<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-car"></i> Park</span>
+                </button>
+                <button onclick="focusOnCampusBlock(2)" id="grid-b2"
+                    class="py-2 rounded-lg bg-emerald-950/80 hover:bg-emerald-600/50 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
+                    B2<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-solar-panel"></i>
+                        Staff</span>
+                </button>
+                <button onclick="focusOnCampusBlock(3)" id="grid-b3"
+                    class="py-2 rounded-lg bg-rose-950/80 hover:bg-rose-600/50 border border-rose-500/40 text-[10px] font-bold text-rose-300">
+                    B3<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-truck-medical"></i>
+                        Amb</span>
+                </button>
+                <button onclick="focusOnCampusBlock(4)" id="grid-b4"
+                    class="py-2 rounded-lg bg-amber-950/80 hover:bg-amber-600/50 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+                    B4<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-star"></i> VIP</span>
+                </button>
+                <button onclick="focusOnCampusBlock(5)" id="grid-b5"
+                    class="py-2 rounded-lg bg-teal-950/80 hover:bg-teal-600/50 border border-teal-500/40 text-[10px] font-bold text-teal-300">
+                    B5<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-tree"></i> Park</span>
+                </button>
+                <button onclick="focusOnCampusBlock(6)" id="grid-b6"
+                    class="py-2 rounded-lg bg-sky-950/80 hover:bg-sky-600/50 border border-sky-500/40 text-[10px] font-bold text-sky-300">
+                    B6<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-hospital"></i> Pod
+                        A</span>
+                </button>
+                <button onclick="focusOnCampusBlock(7)" id="grid-b7"
+                    class="py-2 rounded-lg bg-sky-950/80 hover:bg-sky-600/50 border border-sky-500/40 text-[10px] font-bold text-sky-300">
+                    B7<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-elevator"></i> Lift
+                        Core</span>
+                </button>
+                <button onclick="focusOnCampusBlock(8)" id="grid-b8"
+                    class="py-2 rounded-lg bg-teal-950/80 hover:bg-teal-600/50 border border-teal-500/40 text-[10px] font-bold text-teal-300">
+                    B8<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-spa"></i> Walk</span>
+                </button>
+                <button onclick="focusOnCampusBlock(9)" id="grid-b9"
+                    class="py-2 rounded-lg bg-teal-950/80 hover:bg-teal-600/50 border border-teal-500/40 text-[10px] font-bold text-teal-300">
+                    B9<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-leaf"></i> Flora</span>
+                </button>
+                <button onclick="focusOnCampusBlock(10)" id="grid-b10"
+                    class="py-2 rounded-lg bg-sky-950/80 hover:bg-sky-600/50 border border-sky-500/40 text-[10px] font-bold text-sky-300">
+                    B10<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-hospital-user"></i> Pod
+                        B</span>
+                </button>
+                <button onclick="focusOnCampusBlock(11)" id="grid-b11"
+                    class="py-2 rounded-lg bg-sky-950/80 hover:bg-sky-600/50 border border-sky-500/40 text-[10px] font-bold text-sky-300">
+                    B11<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-archway"></i>
+                        Reception</span>
+                </button>
+                <button onclick="focusOnCampusBlock(12)" id="grid-b12"
+                    class="py-2 rounded-lg bg-purple-950/80 hover:bg-purple-600/50 border border-purple-500/40 text-[10px] font-bold text-purple-300">
+                    B12<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-vial"></i> Labs</span>
+                </button>
+                <button onclick="focusOnCampusBlock(13)" id="grid-b13"
+                    class="py-2 rounded-lg bg-slate-800/80 hover:bg-slate-600/50 border border-slate-600/40 text-[10px] font-bold text-slate-300">
+                    B13<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-truck"></i> Yard</span>
+                </button>
+                <button onclick="focusOnCampusBlock(14)" id="grid-b14"
+                    class="py-2 rounded-lg bg-slate-800/80 hover:bg-slate-600/50 border border-slate-600/40 text-[10px] font-bold text-slate-300">
+                    B14<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-bolt"></i> Power</span>
+                </button>
+                <button onclick="focusOnCampusBlock(15)" id="grid-b15"
+                    class="py-2 rounded-lg bg-amber-950/80 hover:bg-amber-600/50 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+                    B15<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-mug-hot"></i>
+                        Cafe</span>
+                </button>
+                <button onclick="focusOnCampusBlock(16)" id="grid-b16"
+                    class="py-2 rounded-lg bg-emerald-950/80 hover:bg-emerald-600/50 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">
+                    B16<br><span class="text-[8px] font-normal opacity-80"><i class="fa-solid fa-charging-station"></i>
+                        EV Park</span>
+                </button>
+            </div>
+
+            <!-- Block Quick Summary -->
+            <div id="block-quick-info"
+                class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                <div class="font-bold text-sky-400 flex items-center justify-between">
+                    <span id="b-info-title">BLOCK B1: Visitor Parking</span>
+                    <span id="b-info-type"
+                        class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PARKING</span>
+                </div>
+                <p id="b-info-desc" class="text-[10px] text-slate-400">120 vehicle parking capacity with 8 EV
+                    fast-charging stations.</p>
+            </div>
+        </div>
+
+        <!-- Guided Human Walk Tours -->
+        <div class="pt-2 border-t border-slate-700/60 flex flex-col gap-2">
+
+            <div
+                class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider px-1 flex items-center justify-between">
+                <span>Human Cinematic Tours</span>
+                <i class="fa-solid fa-person-walking-arrow-right text-emerald-400"></i>
+            </div>
+
+            <!-- Journey 1: Reception to Upper MRI Suite -->
+            <button onclick="startAutomatedHumanJourney('reception_to_mri')"
+                class="glass-button w-full py-1.5 px-2.5 rounded-xl text-[11px] font-semibold flex items-center gap-2 text-left hover:border-sky-500/50">
+                <i class="fa-solid fa-x-ray text-sky-400"></i>
+                <div>
+                    <div class="text-white">Reception ➔ Upper MRI</div>
+                    <div class="text-[9px] text-slate-400">Ground Lobby ➔ Lift F1 ➔ 3T MRI</div>
+                </div>
+            </button>
+
+            <!-- Journey 2: Visitor Parking to Ground Reception -->
+            <button onclick="startAutomatedHumanJourney('parking_to_reception')"
+                class="glass-button w-full py-1.5 px-2.5 rounded-xl text-[11px] font-semibold flex items-center gap-2 text-left hover:border-emerald-500/50">
+                <i class="fa-solid fa-hospital-user text-emerald-400"></i>
+                <div>
+                    <div class="text-white">Visitor Park ➔ Reception</div>
+                    <div class="text-[9px] text-slate-400">Campus Roads ➔ Main Atrium</div>
+                </div>
+            </button>
+
+            <!-- Journey 3: Ground Reception to Rooftop Helipad -->
+            <button onclick="startAutomatedHumanJourney('entrance_to_helipad')"
+                class="glass-button w-full py-1.5 px-2.5 rounded-xl text-[11px] font-semibold flex items-center gap-2 text-left hover:border-amber-500/50">
+                <i class="fa-solid fa-helicopter text-amber-400"></i>
+                <div>
+                    <div class="text-white">Reception ➔ Roof Helipad</div>
+                    <div class="text-[9px] text-slate-400">Ground Atrium ➔ Express Lift</div>
+                </div>
+            </button>
+
+            <!-- Explode Floors View -->
+            <button onclick="toggleExplodedView()" id="btn-explode"
+                class="glass-button w-full py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 mt-1">
+                <i class="fa-solid fa-arrows-up-down text-sky-400"></i>
+                <span id="btn-explode-text">Exploded View</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== RIGHT FLOATING SIDEBAR: INSPECTOR & DIRECTORY ==================== -->
+    <aside id="right-sidebar"
+        class="absolute top-20 right-4 z-20 flex flex-col gap-3 w-80 max-h-[calc(100vh-6.5rem)] glass-panel p-3.5 rounded-2xl shadow-2xl overflow-hidden">
+
+        <!-- Search & Filter Bar -->
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                placeholder="Search reception, MRI, parking, lift..."
+                class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition-colors shadow-inner">
+            <button onclick="clearSearch()" id="btn-clear-search"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white hidden text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Quick Tag Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px]">
+            <button onclick="filterTag('ALL')"
+                class="tag-chip active px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold whitespace-nowrap">All</button>
+            <button onclick="filterTag('RECEPTION')"
+                class="tag-chip px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap"><i
+                    class="fa-solid fa-hospital-user text-emerald-400 mr-1"></i>Reception</button>
+            <button onclick="filterTag('MRI')"
+                class="tag-chip px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap"><i
+                    class="fa-solid fa-x-ray text-sky-400 mr-1"></i>Upper MRI</button>
+            <button onclick="filterTag('PARKING')"
+                class="tag-chip px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap"><i
+                    class="fa-solid fa-car text-emerald-400 mr-1"></i>Parking</button>
+            <button onclick="filterTag('LIFT')"
+                class="tag-chip px-2 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap"><i
+                    class="fa-solid fa-elevator text-indigo-400 mr-1"></i>Lifts</button>
+        </div>
+
+        <!-- Active View / Selected Item Details Header -->
+        <div class="flex-1 overflow-y-auto pr-1 space-y-3">
+
+            <div id="inspector-header"
+                class="p-3 rounded-xl bg-gradient-to-r from-sky-950/70 to-slate-900/80 border border-sky-500/20">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span id="insp-badge"
+                            class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 uppercase tracking-wider">
+                            Campus Overview
+                        </span>
+                        <h2 id="insp-title" class="text-sm font-bold text-white mt-1">Agentic Health Institute</h2>
+                    </div>
+                    <div id="insp-icon-box"
+                        class="w-8 h-8 rounded-lg bg-sky-500/20 flex items-center justify-center text-sky-400 text-sm">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+                </div>
+                <p id="insp-desc" class="text-xs text-slate-300 mt-2 leading-relaxed">
+                    Ground Floor Reception & Admission Atrium with Upper Floor 3T MRI Diagnostics and Interactive Smart
+                    Elevators.
+                </p>
+            </div>
+
+            <!-- Smart Single Elevator Dispatch Module -->
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-indigo-500/30 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-elevator text-indigo-400 text-sm"></i>
+                        <span class="text-xs font-bold text-white">Smart Reception Lift</span>
+                    </div>
+                    <span
+                        class="text-[10px] text-indigo-300 mono bg-indigo-950 px-2 py-0.5 rounded border border-indigo-500/30">Direct to Reception Door</span>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400 font-medium">Elevator Location:</span>
+                        <span class="text-xs font-bold text-sky-400 mono" id="lift-current-level">Ground Floor (G)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="callElevator(currentSelectedFloor === 'ALL' ? 0 : currentSelectedFloor)"
+                            class="flex-1 py-1.5 rounded-lg bg-indigo-600/50 hover:bg-indigo-600 text-[11px] font-bold text-white border border-indigo-500/40 transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-arrow-down-up-across-line text-indigo-300"></i> Call Lift
+                        </button>
+                        <button onclick="openElevatorPanelModal()"
+                            class="flex-1 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white shadow-md shadow-sky-500/30 transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-door-open"></i> Enter Cabin
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Navigation Banner -->
+            <div id="wayfinding-banner"
+                class="hidden p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-route text-emerald-400"></i> Active 3D Wayfinding
+                    </span>
+                    <button onclick="clearNavigationPath()"
+                        class="text-[10px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">
+                        Clear Route
+                    </button>
+                </div>
+                <div class="text-xs text-slate-200 flex justify-between">
+                    <span>Target: <strong id="way-target" class="text-white">3T MRI Scanner Suite</strong></span>
+                    <span class="text-emerald-400 mono" id="way-dist">~25m • 30s</span>
+                </div>
+            </div>
+
+            <!-- Directory / Rooms List -->
+            <div>
+                <div
+                    class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span id="directory-heading">Departments & Facilities</span>
+                    <span class="text-[10px] text-sky-400 mono" id="directory-count">8 Items</span>
+                </div>
+                <div id="directory-list" class="space-y-1.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== BOTTOM FLOATING HUD CONTROLS ==================== -->
+    <footer id="bottom-bar"
+        class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 glass-panel p-2 rounded-2xl shadow-2xl pointer-events-auto">
+
+        <!-- Human First-Person Mode Button -->
+        <button onclick="toggleHumanWalkMode()" id="cam-walk" title="Enter First-Person Human Walking View"
+            class="glass-button px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 text-emerald-300 border-emerald-500/40 active">
+            <i class="fa-solid fa-person-walking text-emerald-400 text-sm"></i>
+            <span>Human Walk</span>
+        </button>
+
+        <div class="w-px h-6 bg-slate-700 mx-0.5"></div>
+
+        <!-- Camera Preset: Ground Reception Direct View -->
+        <button onclick="setCameraPreset('reception')" id="cam-reception" title="Ground Floor Reception Focus"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-hospital-user text-emerald-400"></i>
+            <span class="hidden sm:inline">Reception Lounge</span>
+        </button>
+
+        <!-- Camera Preset: Upper MRI Floor View -->
+        <button onclick="setCameraPreset('mri')" id="cam-mri" title="Upper Floor 1 MRI Lab"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-x-ray text-sky-400"></i>
+            <span class="hidden sm:inline">Upper MRI</span>
+        </button>
+
+        <!-- Camera Preset: Isometric View -->
+        <button onclick="setCameraPreset('iso')" id="cam-iso" title="Isometric Campus View"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-cube text-sky-400"></i>
+            <span class="hidden sm:inline">Isometric</span>
+        </button>
+
+        <!-- Camera Preset: 16 Blocks Masterplan -->
+        <button onclick="setCameraPreset('campus')" id="cam-campus" title="Top-Down Campus Masterplan"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-map text-teal-400"></i>
+            <span class="hidden sm:inline">16 Blocks</span>
+        </button>
+
+        <!-- Camera Preset: Rooftop Helipad View -->
+        <button onclick="setCameraPreset('helipad')" id="cam-helipad" title="Rooftop Helipad View"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-helicopter text-amber-300"></i>
+            <span class="hidden sm:inline">Helipad</span>
+        </button>
+
+        <div class="w-px h-6 bg-slate-700 mx-0.5"></div>
+
+        <!-- Environment Lighting Themes Switcher -->
+        <button onclick="cycleEnvironmentTheme()" id="btn-theme" title="Cycle Day / Sunset / Night / Blueprint Lighting"
+            class="glass-button px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+            <i id="theme-icon" class="fa-solid fa-sun text-amber-400"></i>
+            <span class="hidden md:inline" id="theme-label">Daylight</span>
+        </button>
+
+        <!-- Reset Camera -->
+        <button onclick="resetCamera()" title="Reset View"
+            class="glass-button w-9 h-9 rounded-xl flex items-center justify-center text-slate-300 hover:text-white">
+            <i class="fa-solid fa-arrows-to-dot text-sky-400"></i>
+        </button>
+    </footer>
+
+    <!-- ==================== ROOM / BLOCK MODAL INSPECTOR ==================== -->
+    <div id="modal-container"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-lg mx-4 glass-panel p-6 rounded-3xl shadow-2xl border border-sky-500/30 transform scale-95 transition-transform duration-300"
+            id="modal-card">
+            <button onclick="closeModal()"
+                class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modal-icon"
+                    class="w-12 h-12 rounded-2xl bg-sky-600 flex items-center justify-center text-white text-2xl shadow-lg">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <div>
+                    <span id="modal-category"
+                        class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                        Category
+                    </span>
+                    <h3 id="modal-title" class="text-lg font-bold text-white mt-0.5">Facility Name</h3>
+                </div>
+            </div>
+
+            <p id="modal-desc" class="text-xs text-slate-300 leading-relaxed mb-4">
+                Detailed description of the department or block.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-5 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Location</span>
+                    <p id="modal-location" class="font-bold text-white mt-0.5">Ground Floor • Main Atrium</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase">Capacity / Staff</span>
+                    <p id="modal-stats" class="font-bold text-white mt-0.5">Operational 24/7</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="startWalkToModalItem()"
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-person-walking"></i> Walk Here in Human View
+                </button>
+                <button onclick="startNavigationToModalItem()"
+                    class="py-2.5 px-4 rounded-xl glass-button text-xs font-bold text-sky-300 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-diamond-turn-right text-sky-400"></i> 3D Path
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== THREE.JS 3D ARCHITECTURAL & INTERACTIVE LIFT LOGIC ==================== -->
+    <script>
+        /* ==========================================================================
+           1. DATA STRUCTURES: GROUND RECEPTION, UPPER FLOOR MRI & 16 BLOCKS
+           ========================================================================== */
+
+        const FLOOR_HEIGHT = 4.2;
+        const HUMAN_EYE_HEIGHT = 1.65;
+
+        const CAMPUS_BLOCKS = [
+            {
+                id: 1, name: "Block B1: West Visitor & Patient Parking", type: "PARKING", color: "#10b981",
+                x: -37.5, z: -37.5, width: 22, depth: 22,
+                desc: "120-bay outdoor visitor parking plaza with 8 fast EV charging ports.",
+                capacity: "120 Cars", status: "42 Free", isParking: true, evBays: 8,
+                icon: "fa-car", tags: ["PARKING", "VISITOR", "EV"]
+            },
+            {
+                id: 2, name: "Block B2: Doctor & Staff Reserved Parking", type: "PARKING", color: "#059669",
+                x: -12.5, z: -37.5, width: 22, depth: 22,
+                desc: "Solar-canopied parking structure reserved for physicians and surgeons.",
+                capacity: "90 Cars", status: "18 Free", isParking: true, evBays: 6,
+                icon: "fa-solar-panel", tags: ["PARKING", "STAFF", "DOCTOR"]
+            },
+            {
+                id: 3, name: "Block B3: Emergency Ambulance & Trauma Bay", type: "PARKING", color: "#f43f5e",
+                x: 12.5, z: -37.5, width: 22, depth: 22,
+                desc: "6 rapid-access ambulance bays connected directly into Ground Emergency Triage.",
+                capacity: "12 Ambulances", status: "4 Bays Ready", isParking: true, evBays: 4,
+                icon: "fa-truck-medical", tags: ["PARKING", "EMERGENCY", "AMBULANCE"]
+            },
+            {
+                id: 4, name: "Block B4: VIP & Executive Valet Parking", type: "PARKING", color: "#f59e0b",
+                x: 37.5, z: -37.5, width: 22, depth: 22,
+                desc: "Sheltered glass pavilion and circular valet drop-off for hospital VIPs.",
+                capacity: "45 Cars", status: "12 Free", isParking: true, evBays: 4,
+                icon: "fa-star", tags: ["PARKING", "VIP", "VALET"]
+            },
+            {
+                id: 5, name: "Block B5: Healing Botanical Park & Fountain", type: "GARDEN", color: "#14b8a6",
+                x: -37.5, z: -12.5, width: 22, depth: 22,
+                desc: "Landscaped courtyard with natural walking paths and serene water fountain.",
+                capacity: "Open Park", status: "Active", isParking: false,
+                icon: "fa-tree", tags: ["GARDEN", "RELAXATION"]
+            },
+            {
+                id: 6, name: "Block B6: North Hospital Tower Wing", type: "TOWER", color: "#38bdf8",
+                x: -12.5, z: -12.5, width: 22, depth: 22,
+                desc: "Clinical wing housing Upper MRI diagnostics, Surgery, and Inpatient Wards.",
+                capacity: "100 Beds", status: "Operational", isParking: false,
+                icon: "fa-hospital", tags: ["TOWER", "SURGERY", "MRI"]
+            },
+            {
+                id: 7, name: "Block B7: Smart Reception Lift Core", type: "TOWER", color: "#6366f1",
+                x: 12.5, z: -12.5, width: 22, depth: 22,
+                desc: "Single high-speed smart elevator connecting Ground Reception directly to Upper MRI and all hospital floors.",
+                capacity: "1 Smart Shaft", status: "Online", isParking: false,
+                icon: "fa-elevator", tags: ["TOWER", "LIFT", "CORE"]
+            },
+            {
+                id: 8, name: "Block B8: East Physical Therapy Courtyard", type: "GARDEN", color: "#10b981",
+                x: 37.5, z: -12.5, width: 22, depth: 22,
+                desc: "Outdoor physical therapy circuit with varied terrain walking tracks.",
+                capacity: "Rehab Zone", status: "Active", isParking: false,
+                icon: "fa-person-walking", tags: ["GARDEN", "REHAB"]
+            },
+            {
+                id: 9, name: "Block B9: Solarium & Herbal Healing Garden", type: "GARDEN", color: "#10b981",
+                x: -37.5, z: 12.5, width: 22, depth: 22,
+                desc: "Glass enclosed solarium with tropical flora and relaxation benches.",
+                capacity: "Greenhouse", status: "Active", isParking: false,
+                icon: "fa-leaf", tags: ["GARDEN", "SOLARIUM"]
+            },
+            {
+                id: 10, name: "Block B10: South Hospital Wing & ER", type: "TOWER", color: "#38bdf8",
+                x: -12.5, z: 12.5, width: 22, depth: 22,
+                desc: "Emergency Triage, Trauma Resuscitation, and Outpatient Consulting Rooms.",
+                capacity: "100 Beds", status: "Operational", isParking: false,
+                icon: "fa-hospital-user", tags: ["TOWER", "ER", "WARD"]
+            },
+            {
+                id: 11, name: "Block B11: Grand Reception & Entrance Plaza", type: "PLAZA", color: "#38bdf8",
+                x: 12.5, z: 12.5, width: 22, depth: 22,
+                desc: "Main Grand Reception rotunda, registration desk, and outpatient promenade.",
+                capacity: "Grand Plaza", status: "Open", isParking: false,
+                icon: "fa-archway", tags: ["PLAZA", "RECEPTION"]
+            },
+            {
+                id: 12, name: "Block B12: Diagnostics & Research Pavilion", type: "FACILITY", color: "#a855f7",
+                x: 37.5, z: 12.5, width: 22, depth: 22,
+                desc: "Specialized pathology lab, genomic diagnostic center, and clinical research.",
+                capacity: "24 Workstations", status: "Online", isParking: false,
+                icon: "fa-flask-vial", tags: ["FACILITY", "LAB", "RESEARCH"]
+            },
+            {
+                id: 13, name: "Block B13: Campus Logistics & Bio-Waste", type: "FACILITY", color: "#64748b",
+                x: -37.5, z: 37.5, width: 22, depth: 22,
+                desc: "Secure sterilization docks, laundry processing, and supply receiving dock.",
+                capacity: "Service Yard", status: "Restricted", isParking: false,
+                icon: "fa-truck-ramp-box", tags: ["FACILITY", "LOGISTICS"]
+            },
+            {
+                id: 14, name: "Block B14: Cryogenic Oxygen & Power Grid", type: "FACILITY", color: "#64748b",
+                x: -12.5, z: 37.5, width: 22, depth: 22,
+                desc: "Triple backup generator substation and liquid medical oxygen tanks.",
+                capacity: "Utility Plant", status: "Online", isParking: false,
+                icon: "fa-bolt", tags: ["FACILITY", "POWER", "OXYGEN"]
+            },
+            {
+                id: 15, name: "Block B15: Cafeteria Pavilion & Terrace", type: "FACILITY", color: "#f59e0b",
+                x: 12.5, z: 37.5, width: 22, depth: 22,
+                desc: "Outdoor shaded dining terrace, coffee barista station, and visitor lounge.",
+                capacity: "180 Seats", status: "Open", isParking: false,
+                icon: "fa-utensils", tags: ["FACILITY", "DINING"]
+            },
+            {
+                id: 16, name: "Block B16: South Overflow & EV Transit Parking", type: "PARKING", color: "#10b981",
+                x: 37.5, z: 37.5, width: 22, depth: 22,
+                desc: "Secondary parking deck with 85 stalls and shuttle bus connection hub.",
+                capacity: "85 Cars", status: "20 Free", isParking: true, evBays: 6,
+                icon: "fa-charging-station", tags: ["PARKING", "TRANSIT", "EV"]
+            }
+        ];
+
+        // FLOORS
+        const FLOOR_DATA = {
+            'ALL': {
+                name: "Agentic Health Institute Campus",
+                type: "Full Hospital Complex",
+                description: "Ground Floor Designer Reception Lounge, Upper Floor 1 3T MRI & Radiology, Surgical Theatres, VIP Wards, and Smart Elevators.",
+                roomsList: []
+            },
+            7: {
+                name: "Roof / Helipad (Level 7)",
+                type: "Emergency Air Transport",
+                color: "#f1f5f9",
+                description: "FAA illuminated helipad deck with a dedicated medical rescue helicopter and direct express elevator to Floor 2 surgical suites.",
+                roomsList: [
+                    { id: "R-101", name: "Helipad Touchdown Deck", type: "Aviation", category: "EMERGENCY", x: 0, z: 0, w: 18, d: 18, color: 0x94a3b8, icon: "fa-helicopter" },
+                    { id: "R-102", name: "Aviation Control Station", type: "Control", category: "SERVICE", x: 11, z: 8, w: 6, d: 5, color: 0x475569, icon: "fa-tower-broadcast" },
+                    { id: "R-103", name: "HVAC & Solar Inverter Deck", type: "Utility", category: "SERVICE", x: -11, z: 8, w: 7, d: 5, color: 0x334155, icon: "fa-solar-panel" }
+                ]
+            },
+            6: {
+                name: "6th Floor: Executive Admin & Dining",
+                type: "Administration & Dining",
+                color: "#14b8a6",
+                description: "Houses executive leadership, boardroom, medical records, and 150-seat cafeteria.",
+                roomsList: [
+                    { id: "F6-101", name: "Executive Boardroom", type: "Admin", category: "ADMIN", x: -8, z: -7, w: 10, d: 8, color: 0x0f766e, icon: "fa-users-rectangle" },
+                    { id: "F6-102", name: "Staff & Visitor Dining Hall", type: "Dining", category: "FACILITY", x: 8, z: -6, w: 14, d: 10, color: 0xd97706, icon: "fa-utensils" },
+                    { id: "F6-103", name: "Hospital IT Server Center", type: "IT Data", category: "SERVICE", x: -8, z: 7, w: 9, d: 7, color: 0x4338ca, icon: "fa-server" },
+                    { id: "F6-104", name: "CMO & Leadership Suites", type: "Executive", category: "ADMIN", x: 8, z: 7, w: 10, d: 7, color: 0x0d9488, icon: "fa-briefcase" }
+                ]
+            },
+            5: {
+                name: "5th Floor: Rehabilitation & Day Surgery",
+                type: "Physical Therapy & Day Care",
+                color: "#a855f7",
+                description: "Physical therapy gymnasium, hydrotherapy pool, and ambulatory day-care surgery suites.",
+                roomsList: [
+                    { id: "F5-101", name: "Rehabilitation & Physical Gym", type: "Gym", category: "REHAB", x: -8, z: -6, w: 12, d: 10, color: 0x7e22ce, icon: "fa-dumbbell" },
+                    { id: "F5-102", name: "Hydrotherapy Recovery Pool", type: "Aquatic Rehab", category: "REHAB", x: 8, z: -6, w: 10, d: 8, color: 0x0284c7, icon: "fa-water" },
+                    { id: "F5-103", name: "Day-Care Surgery Unit", type: "Ambulatory", category: "WARD", x: -8, z: 7, w: 11, d: 8, color: 0x9333ea, icon: "fa-bed" },
+                    { id: "F5-104", name: "Orthopedic Motion Lab", type: "Diagnostics", category: "REHAB", x: 8, z: 7, w: 10, d: 7, color: 0x6b21a8, icon: "fa-person-walking" }
+                ]
+            },
+            4: {
+                name: "4th Floor: VIP & Deluxe Private Suites",
+                type: "Premium Inpatient Care",
+                color: "#f59e0b",
+                description: "Premium inpatient accommodations comprising 24 private deluxe rooms and 5 presidential VIP suites.",
+                roomsList: [
+                    { id: "F4-VIP1", name: "Presidential VIP Suite A", type: "VIP Luxury", category: "WARD", x: -9, z: -7, w: 9, d: 8, color: 0xb45309, icon: "fa-crown" },
+                    { id: "F4-VIP2", name: "Presidential VIP Suite B", type: "VIP Luxury", category: "WARD", x: 9, z: -7, w: 9, d: 8, color: 0xb45309, icon: "fa-crown" },
+                    { id: "F4-DLX1", name: "Deluxe Single Ward Pod 1", type: "Deluxe Ward", category: "WARD", x: -9, z: 7, w: 10, d: 8, color: 0xd97706, icon: "fa-bed" },
+                    { id: "F4-DLX2", name: "Deluxe Single Ward Pod 2", type: "Deluxe Ward", category: "WARD", x: 9, z: 7, w: 10, d: 8, color: 0xd97706, icon: "fa-bed" }
+                ]
+            },
+            3: {
+                name: "3rd Floor: Semi-Private Inpatient Wards",
+                type: "Inpatient Care",
+                color: "#6366f1",
+                description: "Comfortable dual-occupancy patient rooms with privacy acoustic partitions and central nurse monitoring hub.",
+                roomsList: [
+                    { id: "F3-W1", name: "North Twin Ward Wing (20 Beds)", type: "Twin Ward", category: "WARD", x: -8, z: -6, w: 12, d: 9, color: 0x4338ca, icon: "fa-bed" },
+                    { id: "F3-W2", name: "South Twin Ward Wing (20 Beds)", type: "Twin Ward", category: "WARD", x: 8, z: -6, w: 12, d: 9, color: 0x4338ca, icon: "fa-bed" },
+                    { id: "F3-NS", name: "Central Nursing Station 3", type: "Nursing Hub", category: "SERVICE", x: 0, z: 6, w: 10, d: 6, color: 0x3730a3, icon: "fa-user-nurse" }
+                ]
+            },
+            2: {
+                name: "2nd Floor: Operating Theatres & Critical ICU",
+                type: "Surgical & Critical Care",
+                color: "#f43f5e",
+                description: "Sterile surgical department featuring 4 high-tech laminar flow operation theatres, PACU recovery, and 24-bed ICU/CCU.",
+                roomsList: [
+                    { id: "F2-OT1", name: "Modular Operation Theatre 1 & 2", type: "Surgical Suite", category: "SURGERY", x: -9, z: -7, w: 11, d: 8, color: 0xbe123c, icon: "fa-heart-pulse" },
+                    { id: "F2-OT2", name: "Modular Operation Theatre 3 & 4", type: "Surgical Suite", category: "SURGERY", x: 9, z: -7, w: 11, d: 8, color: 0xbe123c, icon: "fa-heart-pulse" },
+                    { id: "F2-ICU", name: "24-Bed Critical Intensive Care (ICU)", type: "Intensive Care", category: "SURGERY", x: -9, z: 7, w: 12, d: 8, color: 0x9f1239, icon: "fa-bed-pulse" },
+                    { id: "F2-PACU", name: "PACU Post-Op Recovery Wing", type: "Recovery", category: "SURGERY", x: 9, z: 7, w: 10, d: 8, color: 0xe11d48, icon: "fa-lungs" }
+                ]
+            },
+            1: {
+                name: "1st Floor: Upper Radiology & 3T MRI Diagnostics",
+                type: "Radiology & Imaging Center",
+                color: "#38bdf8",
+                description: "Upper floor diagnostic imaging wing housing 3T High-Field MRI scanners, 64-slice CT scan, digital X-Ray, and Pathology Labs.",
+                roomsList: [
+                    { id: "F1-MRI", name: "3T High-Field MRI Scanner Suite", type: "Radiology", category: "MRI", x: -9, z: -7, w: 11, d: 8, color: 0x0284c7, icon: "fa-x-ray" },
+                    { id: "F1-CT", name: "64-Slice CT Scan & Fluoroscopy", type: "Radiology", category: "MRI", x: 9, z: -7, w: 10, d: 8, color: 0x0369a1, icon: "fa-radiation" },
+                    { id: "F1-XRAY", name: "Digital X-Ray & Ultrasound Suite", type: "Imaging", category: "MRI", x: -9, z: 7, w: 11, d: 7, color: 0x0284c7, icon: "fa-wave-square" },
+                    { id: "F1-LAB", name: "Pathology Diagnostic & Blood Bank", type: "Laboratory", category: "MRI", x: 9, z: 7, w: 10, d: 7, color: 0x7c3aed, icon: "fa-flask" }
+                ]
+            },
+            0: {
+                name: "Ground Floor: Grand Reception & Lounge",
+                type: "Reception & Emergency Triage",
+                color: "#10b981",
+                description: "High-end hospital reception and waiting lounge featuring natural oak vertical wood slats, modern wave relief wall, illuminated hospital emblem, and gang seating.",
+                roomsList: [
+                    { id: "G-RECEP", name: "Designer Reception & Waiting Lounge", type: "Reception", category: "RECEPTION", x: 0, z: 0, w: 26, d: 18, color: 0x7ea7b2, icon: "fa-hospital-user" },
+                    { id: "G-ER", name: "24/7 Emergency Trauma Center", type: "Emergency", category: "EMERGENCY", x: 10, z: 7, w: 11, d: 8, color: 0x047857, icon: "fa-truck-medical" },
+                    { id: "G-PHARM", name: "Central 24h Outpatient Pharmacy", type: "Pharmacy", category: "FACILITY", x: -9, z: 7, w: 10, d: 8, color: 0x0f766e, icon: "fa-pills" }
+                ]
+            }
+        };
+
+        // Populate ALL roomsList
+        Object.keys(FLOOR_DATA).forEach(k => {
+            if (k !== 'ALL' && FLOOR_DATA[k].roomsList) {
+                FLOOR_DATA['ALL'].roomsList.push(...FLOOR_DATA[k].roomsList);
+            }
+        });
+
+        /* ==========================================================================
+           2. THREE.JS SCENE SETUP, LIGHTING & CAMERAS
+           ========================================================================== */
+
+        let scene, camera, renderer, controls;
+        let container = document.getElementById('canvas-container');
+
+        let floorGroups = {};
+        let blockMeshMap = {};
+        let roomMeshMap = {};
+        let interactiveObjects = [];
+
+        let elevatorShaftGroup;
+        let liftCabin;
+        let liftCable;
+        let liftPosY = 0 * FLOOR_HEIGHT;
+        let currentLiftFloor = 0;
+        let receptionDoorLeft = null, receptionDoorRight = null;
+        let floorLandingDoors = {};
+
+        let helicopterRotor = null;
+        let activeNavCurve = null;
+        let navigationPathMesh = null;
+        let navigationPulseMesh = null;
+        let navAnimTime = 0;
+
+        let currentSelectedFloor = 'ALL';
+        let currentSelectedBlock = null;
+        let currentTab = 'floors';
+        let isExploded = false;
+        let currentThemeIndex = 0;
+        const THEMES = ['Daylight', 'Sunset', 'Cyber Night', 'Blueprint'];
+
+        let dirLight, ambientLight, emergencyLight1, emergencyLight2;
+        let audioEnabled = true;
+        let audioCtx = null;
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        // --- FIRST-PERSON HUMAN WALK & TRAVEL CONTROLLER STATE ---
+        let isHumanWalkMode = true; // Start in Human Walk mode right in the Reception Lounge
+        let isAutomatedJourney = false;
+        let currentHumanFloor = 0;
+        let humanPos = new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 5.5); // In Reception Lounge looking directly at the Desk
+        let humanEuler = new THREE.Euler(0, 0, 0, 'YXZ'); // Facing Desk & Wood Slats
+        let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false, isSprinting = false;
+        let walkVelocity = new THREE.Vector3();
+        let headBobTimer = 0;
+        let isPointerLocked = false;
+
+        function initScene() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+            scene.fog = new THREE.FogExp2(0x070b14, 0.005);
+
+            camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 800);
+            
+            // Set initial camera directly inside the Designer Reception Lounge
+            camera.position.copy(humanPos);
+            camera.quaternion.setFromEuler(humanEuler);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+            controls.minDistance = 2;
+            controls.maxDistance = 240;
+            controls.target.set(0, 1.4, -4);
+            controls.enabled = false; // Starts in Walk Mode
+
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            dirLight = new THREE.DirectionalLight(0xfffaed, 1.35);
+            dirLight.position.set(70, 95, 50);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+            fillLight.position.set(-60, 45, -60);
+            scene.add(fillLight);
+
+            emergencyLight1 = new THREE.PointLight(0xf43f5e, 0, 50);
+            emergencyLight1.position.set(10, 15, -7);
+            scene.add(emergencyLight1);
+
+            emergencyLight2 = new THREE.PointLight(0xf43f5e, 0, 50);
+            emergencyLight2.position.set(-10, 5, 10);
+            scene.add(emergencyLight2);
+
+            build16BlockCampusMasterplan();
+            buildHospitalFloors();
+            buildElevatorShaftCore();
+
+            window.addEventListener('resize', onWindowResize, false);
+            renderer.domElement.addEventListener('pointerdown', onPointerDown, false);
+            setupHumanWalkKeyListeners();
+
+            // Setup initial Walk HUD
+            document.getElementById('human-hud').classList.remove('hidden');
+            document.getElementById('virtual-walk-pad').classList.remove('hidden');
+            document.getElementById('btn-human-walk-top').classList.add('active');
+
+            setTimeout(() => {
+                const overlay = document.getElementById('loading-overlay');
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.style.display = 'none', 700);
+            }, 600);
+
+            updateDirectoryList();
+        }
+
+        /* ==========================================================================
+           3. CAMPUS MASTERPLAN: 16 BLOCKS & PARKING
+           ========================================================================== */
+
+        function build16BlockCampusMasterplan() {
+            const campusGroup = new THREE.Group();
+            campusGroup.name = "campus_16_blocks";
+
+            const baseGeo = new THREE.BoxGeometry(120, 2, 120);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x070d18, roughness: 0.95 });
+            const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.y = -1.0;
+            baseMesh.receiveShadow = true;
+            campusGroup.add(baseMesh);
+
+            const roadGeo = new THREE.PlaneGeometry(114, 114);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x18202f, roughness: 0.85 });
+            const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+            roadMesh.rotation.x = -Math.PI / 2;
+            roadMesh.position.y = 0.01;
+            roadMesh.receiveShadow = true;
+            campusGroup.add(roadMesh);
+
+            createCampusRoadNetwork(campusGroup);
+
+            CAMPUS_BLOCKS.forEach(block => {
+                const bGroup = new THREE.Group();
+                bGroup.position.set(block.x, 0.05, block.z);
+                bGroup.name = `block_${block.id}`;
+
+                const curbGeo = new THREE.BoxGeometry(block.width, 0.25, block.depth);
+                const curbMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+                const curb = new THREE.Mesh(curbGeo, curbMat);
+                curb.position.y = 0.12;
+                curb.receiveShadow = true;
+                bGroup.add(curb);
+
+                if (block.isParking) {
+                    const asphaltGeo = new THREE.PlaneGeometry(block.width - 0.8, block.depth - 0.8);
+                    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+                    const asphalt = new THREE.Mesh(asphaltGeo, asphaltMat);
+                    asphalt.rotation.x = -Math.PI / 2;
+                    asphalt.position.y = 0.26;
+                    asphalt.receiveShadow = true;
+                    bGroup.add(asphalt);
+
+                    createParkingMarkings(bGroup, block);
+                    createParkedCars(bGroup, block);
+
+                    if (block.evBays > 0) createEVChargingStations(bGroup, block);
+                    if (block.id === 2) createSolarCanopy(bGroup, block.width - 2, block.depth - 4);
+
+                } else if (block.type === 'GARDEN') {
+                    const turfGeo = new THREE.BoxGeometry(block.width - 0.8, 0.2, block.depth - 0.8);
+                    const turfMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+                    const turf = new THREE.Mesh(turfGeo, turfMat);
+                    turf.position.y = 0.24;
+                    turf.receiveShadow = true;
+                    bGroup.add(turf);
+
+                    createGardenFlora(bGroup, block);
+                    if (block.id === 5) createWaterFountain(bGroup);
+
+                } else if (block.type === 'FACILITY') {
+                    createFacilityStructure(bGroup, block);
+                } else {
+                    const plazaGeo = new THREE.PlaneGeometry(block.width - 0.8, block.depth - 0.8);
+                    const plazaMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+                    const plaza = new THREE.Mesh(plazaGeo, plazaMat);
+                    plaza.rotation.x = -Math.PI / 2;
+                    plaza.position.y = 0.26;
+                    plaza.receiveShadow = true;
+                    bGroup.add(plaza);
+
+                    if (block.id === 11) createGrandEntrancePortico(bGroup);
+                }
+
+                const signMesh = create3DBlockSign(block.id, block.name, block.isParking);
+                signMesh.position.set(0, 0.45, block.depth / 2 - 1.2);
+                bGroup.add(signMesh);
+
+                const hitGeo = new THREE.BoxGeometry(block.width, 0.5, block.depth);
+                const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+                const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+                hitMesh.position.y = 0.25;
+                hitMesh.userData = { isCampusBlock: true, blockId: block.id, data: block };
+                bGroup.add(hitMesh);
+                interactiveObjects.push(hitMesh);
+
+                campusGroup.add(bGroup);
+                blockMeshMap[block.id] = bGroup;
+            });
+
+            createCampusStreetLamps(campusGroup);
+            scene.add(campusGroup);
+        }
+
+        function createCampusRoadNetwork(parent) {
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+
+            const line1 = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 100), lineMat);
+            line1.rotation.x = -Math.PI / 2; line1.position.set(0, 0.02, 0);
+            parent.add(line1);
+
+            const line2 = new THREE.Mesh(new THREE.PlaneGeometry(100, 0.3), lineMat);
+            line2.rotation.x = -Math.PI / 2; line2.position.set(0, 0.02, 0);
+            parent.add(line2);
+
+            [[-24, 0], [24, 0], [0, -24], [0, 24], [12.5, 24]].forEach(([cx, cz]) => {
+                for (let i = -3; i <= 3; i++) {
+                    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 3.2), zebraMat);
+                    stripe.rotation.x = -Math.PI / 2;
+                    stripe.position.set(cx + i * 1.0, 0.025, cz);
+                    parent.add(stripe);
+                }
+            });
+        }
+
+        function createCampusStreetLamps(parent) {
+            const lampPositions = [[-25, -25], [25, -25], [-25, 25], [25, 25], [0, -48], [0, 48], [-48, 0], [48, 0], [12.5, 30]];
+            const poleGeo = new THREE.CylinderGeometry(0.1, 0.12, 5.0, 8);
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8 });
+            const headGeo = new THREE.BoxGeometry(0.5, 0.2, 1.0);
+            const headMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+
+            lampPositions.forEach(([lx, lz]) => {
+                const pole = new THREE.Mesh(poleGeo, poleMat); pole.position.set(lx, 2.5, lz); parent.add(pole);
+                const head = new THREE.Mesh(headGeo, headMat); head.position.set(lx, 5.0, lz); parent.add(head);
+                const spot = new THREE.PointLight(0xfef08a, 0.6, 18); spot.position.set(lx, 4.8, lz); parent.add(spot);
+            });
+        }
+
+        function createGrandEntrancePortico(bGroup) {
+            const canopyGeo = new THREE.BoxGeometry(16, 0.4, 8);
+            const canopyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.2 });
+            const canopy = new THREE.Mesh(canopyGeo, canopyMat);
+            canopy.position.set(0, 4.2, -6);
+            bGroup.add(canopy);
+
+            const colGeo = new THREE.CylinderGeometry(0.25, 0.25, 4.2, 12);
+            const colMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 });
+            [[-7, -3], [7, -3]].forEach(([px, pz]) => {
+                const col = new THREE.Mesh(colGeo, colMat); col.position.set(px, 2.1, pz); bGroup.add(col);
+            });
+
+            const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, 256, 64);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px "Plus Jakarta Sans"';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('MAIN GRAND RECEPTION', 128, 32);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map: tex }));
+            sign.position.set(0, 4.8, -2.1);
+            bGroup.add(sign);
+        }
+
+        function createParkingMarkings(parentGroup, block) {
+            const lineMat = new THREE.MeshBasicMaterial({ color: block.id === 3 ? 0xf43f5e : 0xf8fafc });
+            for (let r = 0; r < 2; r++) {
+                const zOffset = (r === 0) ? -5.5 : 5.5;
+                for (let c = 0; c < 5; c++) {
+                    const xOffset = -6 + c * 3;
+                    const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.12), lineMat);
+                    lineMesh.rotation.x = -Math.PI / 2; lineMesh.position.set(xOffset, 0.27, zOffset + (r === 0 ? -2.25 : 2.25));
+                    parentGroup.add(lineMesh);
+                }
+            }
+        }
+
+        function createParkedCars(parentGroup, block) {
+            const carColors = [0x38bdf8, 0xef4444, 0xf59e0b, 0x10b981, 0xe2e8f0, 0x1e293b];
+            for (let r = 0; r < 2; r++) {
+                const zOffset = (r === 0) ? -5.5 : 5.5;
+                for (let c = 0; c < 5; c++) {
+                    if (Math.random() > 0.75) continue;
+                    const xOffset = -6 + c * 3;
+                    if (block.id === 3) {
+                        const amb = createAmbulanceModel(); amb.position.set(xOffset, 0.27, zOffset); parentGroup.add(amb);
+                    } else {
+                        const car = createCarModel(carColors[(c + r * 3) % carColors.length]);
+                        car.position.set(xOffset, 0.27, zOffset); parentGroup.add(car);
+                    }
+                }
+            }
+        }
+
+        function createCarModel(colorHex) {
+            const carGroup = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.65, 3.8), new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.3 }));
+            body.position.y = 0.55; carGroup.add(body);
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 2.0), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 }));
+            cabin.position.set(0, 1.0, -0.2); carGroup.add(cabin);
+            return carGroup;
+        }
+
+        function createAmbulanceModel() {
+            const ambGroup = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.3, 4.4), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+            body.position.y = 0.95; ambGroup.add(body);
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.3, 4.42), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+            stripe.position.y = 0.85; ambGroup.add(stripe);
+            return ambGroup;
+        }
+
+        function createEVChargingStations(parentGroup, block) {
+            for (let i = 0; i < 4; i++) {
+                const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.2, 0.4), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+                pillar.position.set(-7 + i * 4.5, 0.8, -9); parentGroup.add(pillar);
+            }
+        }
+
+        function createSolarCanopy(parentGroup, width, depth) {
+            const canopyGroup = new THREE.Group();
+            canopyGroup.position.y = 2.8;
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(width, 0.15, depth), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.8 }));
+            canopyGroup.add(roof);
+            parentGroup.add(canopyGroup);
+        }
+
+        function createGardenFlora(parentGroup, block) {
+            [[-6, -6], [6, -6], [-5, 6], [6, 5]].forEach(([tx, tz]) => {
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 6), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+                trunk.position.set(tx, 1.0, tz); parentGroup.add(trunk);
+                const foliage = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+                foliage.position.set(tx, 2.6, tz); parentGroup.add(foliage);
+            });
+        }
+
+        function createWaterFountain(parentGroup) {
+            const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.8, 0.6, 24), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+            basin.position.set(0, 0.3, 0); parentGroup.add(basin);
+        }
+
+        function createFacilityStructure(parentGroup, block) {
+            const bld = new THREE.Mesh(new THREE.BoxGeometry(block.width - 4, 3.2, block.depth - 4), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+            bld.position.y = 1.8; parentGroup.add(bld);
+        }
+
+        function create3DBlockSign(blockId, name, isParking) {
+            const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 96;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(7, 11, 20, 0.9)';
+            ctx.roundRect ? ctx.roundRect(0, 0, 256, 96, 16) : ctx.fillRect(0, 0, 256, 96);
+            ctx.fill();
+            ctx.strokeStyle = isParking ? '#10b981' : '#38bdf8'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.fillStyle = isParking ? '#34d399' : '#38bdf8';
+            ctx.font = 'bold 36px "Plus Jakarta Sans"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`BLOCK B${blockId}`, 128, 38);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '500 20px "Plus Jakarta Sans"';
+            ctx.fillText(isParking ? 'PARKING PLAZA' : 'CAMPUS FACILITY', 128, 70);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+            signPlane.rotation.x = -Math.PI / 4;
+            return signPlane;
+        }
+
+        /* ==========================================================================
+           4. HOSPITAL FLOORS (GROUND DESIGNER RECEPTION & UPPER MRI)
+           ========================================================================== */
+
+        function buildHospitalFloors() {
+            const floorKeys = [0, 1, 2, 3, 4, 5, 6, 7];
+            const towerWidth = 32;
+            const towerDepth = 32;
+
+            floorKeys.forEach(floorId => {
+                const fGroup = new THREE.Group();
+                const floorY = floorId * FLOOR_HEIGHT;
+                fGroup.position.set(0, floorY, 0);
+                fGroup.name = `floor_${floorId}`;
+                fGroup.userData = { floorId: floorId, baseY: floorY };
+
+                const data = FLOOR_DATA[floorId];
+
+                // Polished Terrazzo Slab
+                const slabGeo = new THREE.BoxGeometry(towerWidth, 0.35, towerDepth);
+                const slabMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.2 });
+                const slab = new THREE.Mesh(slabGeo, slabMat);
+                slab.position.y = 0.18;
+                slab.receiveShadow = true;
+                fGroup.add(slab);
+
+                createFloorEnvelope(fGroup, floorId, towerWidth, towerDepth);
+
+                if (data && data.roomsList) {
+                    data.roomsList.forEach(room => {
+                        const roomMesh = create3DRoomMesh(room, floorId);
+                        fGroup.add(roomMesh);
+                        roomMeshMap[room.id] = roomMesh;
+                        interactiveObjects.push(roomMesh);
+                    });
+                }
+
+                if (floorId >= 1) {
+                    createUpperFloorElevatorDoor(fGroup, floorId);
+                }
+
+                if (floorId === 7) buildRooftopHelipad(fGroup);
+
+                const badge = createFloorBadge(floorId === 0 ? 'G' : (floorId === 7 ? 'R' : `F${floorId}`));
+                badge.position.set(-towerWidth / 2 + 2, 1.5, towerDepth / 2 + 0.1);
+                fGroup.add(badge);
+
+                scene.add(fGroup);
+                floorGroups[floorId] = fGroup;
+            });
+        }
+
+        function createUpperFloorElevatorDoor(fGroup, floorId) {
+            const doorGroup = new THREE.Group();
+            doorGroup.position.set(6.8, 1.3, -8.75);
+
+            // Stainless Steel Elevator Door Frame
+            const dFrame = new THREE.Mesh(
+                new THREE.BoxGeometry(3.2, 2.6, 0.12),
+                new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.3 })
+            );
+            doorGroup.add(dFrame);
+
+            // Overhead Digital Indicator Box
+            const indCanvas = document.createElement('canvas'); indCanvas.width = 256; indCanvas.height = 64;
+            const ictx = indCanvas.getContext('2d');
+            ictx.fillStyle = '#0f172a'; ictx.fillRect(0, 0, 256, 64);
+            ictx.fillStyle = '#38bdf8'; ictx.font = 'bold 28px "JetBrains Mono"';
+            ictx.textAlign = 'center'; ictx.textBaseline = 'middle';
+            ictx.fillText(`▲ SMART LIFT ${floorId === 7 ? 'R' : 'F' + floorId} ▼`, 128, 32);
+            const indTex = new THREE.CanvasTexture(indCanvas);
+            const indMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: indTex }));
+            indMesh.position.set(0, 1.55, 0.08);
+            doorGroup.add(indMesh);
+
+            // Call Button Plate
+            const btnPlate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.05), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9 }));
+            btnPlate.position.set(1.8, 0, 0.05);
+            const btnDot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            btnDot.position.set(1.8, 0.05, 0.08);
+            doorGroup.add(btnPlate, btnDot);
+
+            // Left & Right Sliding Doors
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 });
+            const leftLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.45, 0.08), leafMat);
+            leftLeaf.position.set(-0.75, 0, 0.01);
+            const rightLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.45, 0.08), leafMat);
+            rightLeaf.position.set(0.75, 0, 0.01);
+            doorGroup.add(leftLeaf, rightLeaf);
+
+            floorLandingDoors[floorId] = { left: leftLeaf, right: rightLeaf };
+
+            // Interactive Click Hitbox
+            const hit = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+            hit.userData = { isElevatorDoor: true, floorId: floorId };
+            doorGroup.add(hit);
+            interactiveObjects.push(hit);
+
+            fGroup.add(doorGroup);
+        }
+
+        function createFloorEnvelope(floorGroup, floorId, width, depth) {
+            const glassMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.12,
+                roughness: 0.1,
+                metalness: 0.8
+            });
+
+            const wallH = FLOOR_HEIGHT - 0.5;
+            const glassGeoZ = new THREE.PlaneGeometry(width - 1, wallH);
+            const glassGeoX = new THREE.PlaneGeometry(depth - 1, wallH);
+
+            const wallN = new THREE.Mesh(glassGeoZ, glassMat); wallN.position.set(0, wallH / 2 + 0.35, -depth / 2);
+            const wallS = new THREE.Mesh(glassGeoZ, glassMat); wallS.position.set(0, wallH / 2 + 0.35, depth / 2); wallS.rotation.y = Math.PI;
+            const wallE = new THREE.Mesh(glassGeoX, glassMat); wallE.position.set(width / 2, wallH / 2 + 0.35, 0); wallE.rotation.y = -Math.PI / 2;
+            const wallW = new THREE.Mesh(glassGeoX, glassMat); wallW.position.set(-width / 2, wallH / 2 + 0.35, 0); wallW.rotation.y = Math.PI / 2;
+            floorGroup.add(wallN, wallS, wallE, wallW);
+        }
+
+        // Room Generator & Detailed Architectural Elements
+        function create3DRoomMesh(room, floorId) {
+            const roomGroup = new THREE.Group();
+            roomGroup.position.set(room.x, 0.35, room.z);
+            roomGroup.name = `room_${room.id}`;
+
+            const roomH = 3.6;
+
+            if (room.id === 'G-RECEP') {
+                // =========================================================================
+                // BUILD EXACT ARCHITECTURAL REPLICA OF THE RECEPTION & LOUNGE IMAGE
+                // =========================================================================
+                buildRealisticReceptionLounge(roomGroup, room.w, room.d, roomH);
+            } else {
+                // Standard Room Partition & Medical Props
+                const tile = new THREE.Mesh(new THREE.PlaneGeometry(room.w - 0.2, room.d - 0.2), new THREE.MeshStandardMaterial({ color: room.color, roughness: 0.35 }));
+                tile.rotation.x = -Math.PI / 2; tile.position.y = 0.05;
+                roomGroup.add(tile);
+
+                const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(room.w, 2.4, room.d), new THREE.MeshStandardMaterial({ color: room.color, transparent: true, opacity: 0.28, roughness: 0.3 }));
+                wallMesh.position.y = 1.2;
+                roomGroup.add(wallMesh);
+
+                if (room.id === 'F1-MRI') {
+                    // Upper Floor 3T MRI Machine Gantry Tunnel
+                    const gantry = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.6, 16, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.4 }));
+                    gantry.position.set(0, 1.4, 0); roomGroup.add(gantry);
+
+                    const bed = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.4, 3.2), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                    bed.position.set(0, 0.4, 0); roomGroup.add(bed);
+
+                } else if (room.category === 'SURGERY') {
+                    const table = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.85, 2.4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
+                    table.position.set(0, 0.45, 0); roomGroup.add(table);
+
+                    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.15, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 }));
+                    lamp.position.set(0, 2.1, 0); roomGroup.add(lamp);
+
+                } else if (room.category === 'WARD' || room.category === 'EMERGENCY') {
+                    const bed = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 2.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
+                    bed.position.set(0, 0.35, 0); roomGroup.add(bed);
+
+                    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.15, 0.5), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                    pillow.position.set(0, 0.7, -0.7); roomGroup.add(pillow);
+                }
+
+                // Beacon Indicator
+                const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), new THREE.MeshBasicMaterial({ color: room.color }));
+                beacon.position.set(0, 2.7, 0); roomGroup.add(beacon);
+
+                wallMesh.userData = {
+                    isRoom: true,
+                    roomId: room.id,
+                    floorId: floorId,
+                    data: room,
+                    worldCenter: new THREE.Vector3(room.x, floorId * FLOOR_HEIGHT + HUMAN_EYE_HEIGHT, room.z)
+                };
+            }
+
+            return roomGroup;
+        }
+
+        /* ==========================================================================
+           5. REALISTIC RECEPTION & WAITING LOUNGE 3D BUILDER (MATCHING USER IMAGE)
+           ========================================================================== */
+
+        function buildRealisticReceptionLounge(parent, w, d, h) {
+            const loungeGroup = new THREE.Group();
+            loungeGroup.position.set(0, 0, 0);
+
+            // 1. Ceramic Grey Grid Tiled Floor
+            const tileCanvas = document.createElement('canvas');
+            tileCanvas.width = 512; tileCanvas.height = 512;
+            const tctx = tileCanvas.getContext('2d');
+            tctx.fillStyle = '#b8c4cb'; tctx.fillRect(0, 0, 512, 512);
+            tctx.strokeStyle = '#8b9ba5'; tctx.lineWidth = 4;
+            // Draw 4x4 Grid
+            for (let i = 0; i <= 512; i += 128) {
+                tctx.beginPath(); tctx.moveTo(i, 0); tctx.lineTo(i, 512); tctx.stroke();
+                tctx.beginPath(); tctx.moveTo(0, i); tctx.lineTo(512, i); tctx.stroke();
+            }
+            const floorTex = new THREE.CanvasTexture(tileCanvas);
+            floorTex.wrapS = THREE.RepeatWrapping; floorTex.wrapT = THREE.RepeatWrapping;
+            floorTex.repeat.set(6, 4);
+
+            const floorMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(w, d),
+                new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.3, metalness: 0.15 })
+            );
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.y = 0.02;
+            floorMesh.receiveShadow = true;
+            loungeGroup.add(floorMesh);
+
+            // 2. Main Soft Teal Walls (#7fa5af) with White Architectural Wainscot Stripe
+            const tealMat = new THREE.MeshStandardMaterial({ color: 0x7fa5af, roughness: 0.5 });
+            const whiteStripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+
+            // BACK WALL
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), tealMat);
+            backWall.position.set(0, h / 2, -d / 2);
+            loungeGroup.add(backWall);
+
+            // Horizontal White Wainscot Stripe on Back Wall
+            const stripeBack = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, 0.45), whiteStripeMat);
+            stripeBack.position.set(0, 1.2, -d / 2);
+            loungeGroup.add(stripeBack);
+
+            // LEFT WALL (with Window Opening)
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, d), tealMat);
+            leftWall.position.set(-w / 2, h / 2, 0);
+            loungeGroup.add(leftWall);
+
+            const stripeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, d), whiteStripeMat);
+            stripeLeft.position.set(-w / 2, 1.2, 0);
+            loungeGroup.add(stripeLeft);
+
+            // RIGHT WALL
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, d), tealMat);
+            rightWall.position.set(w / 2, h / 2, 0);
+            loungeGroup.add(rightWall);
+
+            const stripeRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, d), whiteStripeMat);
+            stripeRight.position.set(w / 2, 1.2, 0);
+            loungeGroup.add(stripeRight);
+
+            // 3. RECEPTION CENTER FEATURE: VERTICAL NATURAL OAK WOOD SLAT WALL & LOGO
+            const oakMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6, metalness: 0.1 });
+            const darkOakMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 });
+
+            // Wood Slat Backing Structure (Floor to Ceiling)
+            const slatBacking = new THREE.Mesh(new THREE.BoxGeometry(6.5, h, 0.3), darkOakMat);
+            slatBacking.position.set(2.5, h / 2, -d / 2 + 0.25);
+            loungeGroup.add(slatBacking);
+
+            // Individual 3D Vertical Wooden Slats
+            for (let i = -16; i <= 16; i++) {
+                const slat = new THREE.Mesh(new THREE.BoxGeometry(0.08, h - 0.2, 0.12), oakMat);
+                slat.position.set(2.5 + i * 0.18, h / 2, -d / 2 + 0.45);
+                loungeGroup.add(slat);
+            }
+
+            // Warm Glowing Backlight Behind Wood Slats
+            const woodGlow = new THREE.PointLight(0xfde047, 1.2, 8);
+            woodGlow.position.set(2.5, 2.2, -d / 2 + 0.7);
+            loungeGroup.add(woodGlow);
+
+            // Illuminated Diamond Hospital Emblem Logo on Wood Slats
+            const logoGroup = new THREE.Group();
+            logoGroup.position.set(2.5, 2.4, -d / 2 + 0.55);
+            const diamondMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.8,
+                roughness: 0.2
+            });
+            // 9-Piece Geometric Diamond Grid Pattern
+            [[-0.4, 0.4], [0, 0.55], [0.4, 0.4], [-0.55, 0], [0, 0], [0.55, 0], [-0.4, -0.4], [0, -0.55], [0.4, -0.4]].forEach(([dx, dy]) => {
+                const dia = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 6), diamondMat);
+                dia.rotation.x = Math.PI / 2;
+                dia.position.set(dx, dy, 0);
+                logoGroup.add(dia);
+            });
+            loungeGroup.add(logoGroup);
+
+            // 4. DOORS (Left Single Grey Wood Door, Right Double Hospital Swing Doors)
+            // Left Single Door
+            const singleDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 0.1), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            singleDoorFrame.position.set(-1.8, 1.3, -d / 2 + 0.25);
+            loungeGroup.add(singleDoorFrame);
+
+            const singleDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.45, 0.08), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 }));
+            singleDoorLeaf.position.set(-1.8, 1.25, -d / 2 + 0.26);
+            loungeGroup.add(singleDoorLeaf);
+
+            // Right Hospital Double Doors -> GROUND RECEPTION SMART LIFT ENTRANCE DOOR
+            const doubleDoorGroup = new THREE.Group();
+            doubleDoorGroup.name = "reception_smart_lift_door";
+            doubleDoorGroup.position.set(6.8, 1.3, -d / 2 + 0.25);
+
+            // Door Frame
+            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 0.12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 }));
+            doubleDoorGroup.add(dFrame);
+
+            // Overhead Digital Floor Indicator Screen
+            const rIndCanvas = document.createElement('canvas'); rIndCanvas.width = 256; rIndCanvas.height = 64;
+            const rictx = rIndCanvas.getContext('2d');
+            rictx.fillStyle = '#090d16'; rictx.fillRect(0, 0, 256, 64);
+            rictx.fillStyle = '#10b981'; rictx.font = 'bold 28px "JetBrains Mono"';
+            rictx.textAlign = 'center'; rictx.textBaseline = 'middle';
+            rictx.fillText('▲ SMART LIFT G ▼', 128, 32);
+            const rIndTex = new THREE.CanvasTexture(rIndCanvas);
+            const rIndMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshBasicMaterial({ map: rIndTex }));
+            rIndMesh.position.set(0, 1.55, 0.08);
+            doubleDoorGroup.add(rIndMesh);
+
+            // Call Button Plate beside door
+            const rBtnPlate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.45, 0.05), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9 }));
+            rBtnPlate.position.set(1.8, 0, 0.05);
+            const rBtnDot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+            rBtnDot.position.set(1.8, 0.05, 0.08);
+            doubleDoorGroup.add(rBtnPlate, rBtnDot);
+
+            // Left & Right Door Leaves
+            const doorMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.3, roughness: 0.4 });
+            receptionDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.45, 0.08), doorMat);
+            receptionDoorLeft.position.set(-0.75, 0, 0.01);
+            
+            receptionDoorRight = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.45, 0.08), doorMat);
+            receptionDoorRight.position.set(0.75, 0, 0.01);
+
+            // Frosted Vision Glass Windows
+            [-0.75, 0.75].forEach(dx => {
+                const glass = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.5, 0.8, 0.1),
+                    new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.6, metalness: 0.8 })
+                );
+                glass.position.set(dx, 0.4, 0.02);
+                doubleDoorGroup.add(glass);
+            });
+
+            doubleDoorGroup.add(receptionDoorLeft, receptionDoorRight);
+            floorLandingDoors[0] = { left: receptionDoorLeft, right: receptionDoorRight };
+
+            // Interactive Clickable Hitbox for the Door
+            const liftDoorHit = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
+            liftDoorHit.userData = { isElevatorDoor: true, floorId: 0 };
+            doubleDoorGroup.add(liftDoorHit);
+            interactiveObjects.push(liftDoorHit);
+
+            loungeGroup.add(doubleDoorGroup);
+
+            // 5. RIGHT WALL: SLANTED / DIAGONAL OAK WOOD SLAT FEATURE WALL
+            const slantedGroup = new THREE.Group();
+            slantedGroup.position.set(w / 2 - 0.25, h / 2, 0);
+
+            // Slanted Backing Board
+            const slantBacking = new THREE.Mesh(new THREE.BoxGeometry(0.2, h, 6.5), darkOakMat);
+            slantBacking.position.set(-0.1, 0, 0);
+            slantedGroup.add(slantBacking);
+
+            // Diagonal Wood Slats
+            for (let i = -14; i <= 14; i++) {
+                const sSlat = new THREE.Mesh(new THREE.BoxGeometry(0.08, h - 0.2, 0.1), oakMat);
+                sSlat.position.set(-0.25, 0, i * 0.22);
+                sSlat.rotation.y = 0.2;
+                slantedGroup.add(sSlat);
+            }
+            loungeGroup.add(slantedGroup);
+
+            // 6. LEFT WALL: 3D WHITE UNDULATING WAVE RELIEF PANEL & WINDOW WITH BLINDS
+            // 3D Wave Panel
+            const waveCanvas = document.createElement('canvas');
+            waveCanvas.width = 512; waveCanvas.height = 512;
+            const wctx = waveCanvas.getContext('2d');
+            wctx.fillStyle = '#ffffff'; wctx.fillRect(0, 0, 512, 512);
+            wctx.strokeStyle = '#cbd5e1'; wctx.lineWidth = 12;
+            for (let y = 30; y < 512; y += 70) {
+                wctx.beginPath();
+                wctx.moveTo(0, y);
+                wctx.bezierCurveTo(128, y - 40, 384, y + 40, 512, y);
+                wctx.stroke();
+            }
+            const waveTex = new THREE.CanvasTexture(waveCanvas);
+            const wavePanel = new THREE.Mesh(
+                new THREE.BoxGeometry(4.8, 2.6, 0.15),
+                new THREE.MeshStandardMaterial({ map: waveTex, roughness: 0.3 })
+            );
+            wavePanel.position.set(-w / 2 + 0.35, 1.8, -d / 2 + 3.5);
+            wavePanel.rotation.y = Math.PI / 2;
+            loungeGroup.add(wavePanel);
+
+            // Window with Venetian Blinds
+            const winFrame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.4, 4.0), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            winFrame.position.set(-w / 2 + 0.2, 1.8, 2.5);
+            loungeGroup.add(winFrame);
+
+            // Venetian Blinds Slats
+            for (let i = 0; i < 20; i++) {
+                const blind = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 3.8), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+                blind.position.set(-w / 2 + 0.3, 0.8 + i * 0.11, 2.5);
+                blind.rotation.z = -0.3;
+                loungeGroup.add(blind);
+            }
+
+            // Window Sunlight Cast
+            const sunLight = new THREE.SpotLight(0xfffaed, 2.0, 25, Math.PI / 4, 0.5);
+            sunLight.position.set(-w / 2 + 0.5, 3.2, 2.5);
+            sunLight.target.position.set(-4, 0, 2.5);
+            loungeGroup.add(sunLight);
+            loungeGroup.add(sunLight.target);
+
+            // 7. SLEEK MODERN RECEPTION DESK (WHITE FRONT + WOOD TAMBOUR FLUTED CURVED RIGHT SIDE)
+            const deskGroup = new THREE.Group();
+            deskGroup.position.set(1.5, 0, -d / 2 + 3.0);
+
+            // Straight Front White Minimalist Counter with "Reception" Text
+            const recepCanvas = document.createElement('canvas');
+            recepCanvas.width = 512; recepCanvas.height = 128;
+            const rctx = recepCanvas.getContext('2d');
+            rctx.fillStyle = '#f8fafc'; rctx.fillRect(0, 0, 512, 128);
+            rctx.fillStyle = '#1e293b'; rctx.font = 'bold 36px "Plus Jakarta Sans"';
+            rctx.fillText('Reception', 36, 75);
+
+            const rTex = new THREE.CanvasTexture(recepCanvas);
+            const frontDesk = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 1.15, 1.2),
+                new THREE.MeshStandardMaterial({ map: rTex, roughness: 0.2, metalness: 0.05 })
+            );
+            frontDesk.position.set(0, 0.58, 0);
+            deskGroup.add(frontDesk);
+
+            // Dark Charcoal Countertop
+            const topStone = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2 }));
+            topStone.position.set(0, 1.18, 0);
+            deskGroup.add(topStone);
+
+            // Right Fluted Oak Tambour Curved Edge Section
+            const tambourCorner = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.8, 0.8, 1.15, 24, 1, false, 0, Math.PI),
+                oakMat
+            );
+            tambourCorner.position.set(2.4, 0.58, -0.2);
+            tambourCorner.rotation.y = -Math.PI / 2;
+            deskGroup.add(tambourCorner);
+
+            // Receptionist Workstation (Chairs, Monitors)
+            const chair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+            chair.position.set(0, 0.45, -0.9);
+            deskGroup.add(chair);
+
+            [-0.8, 0.8].forEach(mx => {
+                const mon = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.05), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.4 }));
+                mon.position.set(mx, 1.4, -0.3);
+                deskGroup.add(mon);
+            });
+
+            loungeGroup.add(deskGroup);
+
+            // 8. ERGONOMIC BLACK GANG SEATING CLUSTERS (AS SHOWN IN THE IMAGE)
+            // Cluster 1: Foreground Center 3-Seater Row (Facing Forward)
+            const cRow1 = createGangSeatingRow(3);
+            cRow1.position.set(1.5, 0, 1.5);
+            cRow1.rotation.y = 0;
+            loungeGroup.add(cRow1);
+
+            // Cluster 2: Left Midground 3-Seater Rows (Facing Desk)
+            const cRow2 = createGangSeatingRow(3);
+            cRow2.position.set(-6.5, 0, 1.5);
+            loungeGroup.add(cRow2);
+
+            const cRow3 = createGangSeatingRow(3);
+            cRow3.position.set(-6.5, 0, -1.0);
+            loungeGroup.add(cRow3);
+
+            // Cluster 3: Far Left along Window (2-Seater & 3-Seater)
+            const cRow4 = createGangSeatingRow(3);
+            cRow4.position.set(-10.5, 0, 2.5);
+            loungeGroup.add(cRow4);
+
+            // Cluster 4: Far Right under Slanted Wood Wall (3-Seater)
+            const cRow5 = createGangSeatingRow(3);
+            cRow5.position.set(10.5, 0, 1.5);
+            loungeGroup.add(cRow5);
+
+            // 9. TROPICAL POTTED PLANTS (MONSTERA IN TERRACOTTA PLANTERS)
+            [
+                [-11.5, 5.0], // Beside Left Window
+                [-8.5, -d / 2 + 1.2], // Beside Left Wave Panel
+                [8.8, -d / 2 + 1.2]   // Beside Right Double Doors
+            ].forEach(([px, pz]) => {
+                const plant = createPottedPlant();
+                plant.position.set(px, 0, pz);
+                loungeGroup.add(plant);
+            });
+
+            // 10. RECESSED CEILING COFFER WITH COVE SKYLIGHT TROUGH
+            const ceilingGroup = new THREE.Group();
+            ceilingGroup.position.set(0, h, 0);
+
+            // Perimeter Ceiling Plasterboard
+            const ceilMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(w, d),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 })
+            );
+            ceilMesh.rotation.x = Math.PI / 2;
+            ceilingGroup.add(ceilMesh);
+
+            // Recessed Central Skylight Cove Trough
+            const coveLightMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(12, 8),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfffaed, emissiveIntensity: 1.2 })
+            );
+            coveLightMesh.rotation.x = Math.PI / 2;
+            coveLightMesh.position.set(0, -0.05, 0);
+            ceilingGroup.add(coveLightMesh);
+
+            // Ambient Downlights in Cove
+            const coveSpot = new THREE.PointLight(0xfffaed, 1.5, 20);
+            coveSpot.position.set(0, -0.4, 0);
+            ceilingGroup.add(coveSpot);
+
+            loungeGroup.add(ceilingGroup);
+
+            // Interactive Clickable Hitbox for the Reception Area
+            const hitMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }));
+            hitMesh.position.y = h / 2;
+            hitMesh.userData = {
+                isRoom: true,
+                roomId: 'G-RECEP',
+                floorId: 0,
+                data: FLOOR_DATA[0].roomsList[0],
+                worldCenter: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 0)
+            };
+            loungeGroup.add(hitMesh);
+            interactiveObjects.push(hitMesh);
+
+            parent.add(loungeGroup);
+        }
+
+        // Helper: Create 3-Seat or 4-Seat Metallic Gang Seating Bench
+        function createGangSeatingRow(seatCount) {
+            const rowGroup = new THREE.Group();
+            const beamWidth = seatCount * 0.75 + 0.3;
+
+            // Horizontal Steel Under-Beam
+            const beam = new THREE.Mesh(
+                new THREE.BoxGeometry(beamWidth, 0.08, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 })
+            );
+            beam.position.set(0, 0.42, 0);
+            rowGroup.add(beam);
+
+            // Metallic Inverted-T Leg Supports
+            [-beamWidth / 2 + 0.25, beamWidth / 2 - 0.25].forEach(lx => {
+                const legPost = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.9 }));
+                legPost.position.set(lx, 0.21, 0);
+                rowGroup.add(legPost);
+
+                const legFoot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.65), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 }));
+                legFoot.position.set(lx, 0.02, 0);
+                rowGroup.add(legFoot);
+            });
+
+            // Ergonomic Black Padded Seats & Backrests
+            const seatMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.6 });
+            const startX = -((seatCount - 1) * 0.75) / 2;
+
+            for (let s = 0; s < seatCount; s++) {
+                const sx = startX + s * 0.75;
+
+                // Seat Cushion
+                const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.52), seatMat);
+                seatCushion.position.set(sx, 0.48, 0.04);
+                rowGroup.add(seatCushion);
+
+                // Curved Ergonomic Backrest
+                const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.45, 0.07), seatMat);
+                backrest.position.set(sx, 0.78, -0.22);
+                backrest.rotation.x = -0.15;
+                rowGroup.add(backrest);
+            }
+
+            return rowGroup;
+        }
+
+        // Helper: Create Tropical Potted Plant in Terracotta Planter
+        function createPottedPlant() {
+            const pGroup = new THREE.Group();
+
+            // Terracotta Cylindrical Planter Pot
+            const pot = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.38, 0.32, 0.7, 16),
+                new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.8 }) // Terracotta Orange-Brown
+            );
+            pot.position.y = 0.35;
+            pot.castShadow = true;
+            pGroup.add(pot);
+
+            // Soil
+            const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0x271911 }));
+            soil.position.y = 0.68;
+            pGroup.add(soil);
+
+            // Lush Green Broadleaf Tropical Foliage
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4, side: THREE.DoubleSide });
+            for (let i = 0; i < 9; i++) {
+                const angle = (i / 9) * Math.PI * 2;
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x166534 }));
+                stem.position.set(Math.cos(angle) * 0.15, 0.95, Math.sin(angle) * 0.15);
+                stem.rotation.z = Math.cos(angle) * 0.4;
+                stem.rotation.x = Math.sin(angle) * 0.4;
+                pGroup.add(stem);
+
+                // Broadleaf Fan
+                const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), leafMat);
+                leaf.scale.set(1.0, 0.1, 1.8);
+                leaf.position.set(Math.cos(angle) * 0.45, 1.35, Math.sin(angle) * 0.45);
+                leaf.rotation.y = angle;
+                pGroup.add(leaf);
+            }
+
+            return pGroup;
+        }
+
+        function buildRooftopHelipad(parentGroup) {
+            const pad = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 }));
+            pad.rotation.x = -Math.PI / 2; pad.position.y = 0.37; parentGroup.add(pad);
+
+            const circle = new THREE.Mesh(new THREE.RingGeometry(5.8, 6.4, 32), new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide }));
+            circle.rotation.x = -Math.PI / 2; circle.position.y = 0.38; parentGroup.add(circle);
+
+            const heli = createHelicopterModel();
+            heli.position.set(0, 0.45, 0);
+            parentGroup.add(heli);
+        }
+
+        function createHelicopterModel() {
+            const heliGroup = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.4, 4.2), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
+            body.position.y = 1.2; heliGroup.add(body);
+            const cock = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 1.4), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.9 }));
+            cock.position.set(0, 1.2, 1.8); heliGroup.add(cock);
+
+            const rotor = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+            rotor.position.set(0, 2.2, 0);
+            helicopterRotor = rotor;
+            heliGroup.add(rotor);
+            return heliGroup;
+        }
+
+        function createFloorBadge(label) {
+            const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.roundRect ? ctx.roundRect(0, 0, 128, 64, 12) : ctx.fillRect(0, 0, 128, 64);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 36px "Plus Jakarta Sans"';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(label, 64, 32);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            return new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.25), new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+        }
+
+        /* ==========================================================================
+           6. SMART RECEPTION ELEVATOR SHAFT & INTERACTIVE CABIN RIDES
+           ========================================================================== */
+
+        function buildElevatorShaftCore() {
+            elevatorShaftGroup = new THREE.Group();
+            elevatorShaftGroup.name = "single_reception_elevator_core";
+
+            const shaftH = 8 * FLOOR_HEIGHT;
+            // Positioned directly behind the reception double doors (x = 6.8, z = -10.5)
+            const shaft = new THREE.Mesh(
+                new THREE.BoxGeometry(3.6, shaftH, 3.4),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.15, metalness: 0.85, roughness: 0.1 })
+            );
+            shaft.position.set(6.8, shaftH / 2, -10.5);
+            elevatorShaftGroup.add(shaft);
+
+            liftCabin = createElevatorCabin("Smart Lift", 0x10b981);
+            liftCabin.position.set(6.8, liftPosY + 1.6, -10.5);
+            elevatorShaftGroup.add(liftCabin);
+
+            const cableGeo = new THREE.CylinderGeometry(0.04, 0.04, shaftH, 6);
+            const cableMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9 });
+            liftCable = new THREE.Mesh(cableGeo, cableMat);
+            liftCable.position.set(6.8, shaftH / 2, -10.5);
+            elevatorShaftGroup.add(liftCable);
+
+            scene.add(elevatorShaftGroup);
+        }
+
+        function createElevatorCabin(title, accentColorHex) {
+            const cabGroup = new THREE.Group();
+
+            // Cabin Enclosure
+            const cabMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.8 });
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.0, 2.6), cabMat);
+            cabGroup.add(cab);
+
+            // Stainless Steel Interior Trim & Floor
+            const intFloor = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.6, 2.4),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.2, metalness: 0.6 })
+            );
+            intFloor.rotation.x = -Math.PI / 2;
+            intFloor.position.y = -1.48;
+            cabGroup.add(intFloor);
+
+            // Illuminated Ceiling Cove Light inside cabin
+            const cabCeil = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.0, 1.8),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf0fdf4, emissiveIntensity: 0.9 })
+            );
+            cabCeil.rotation.x = Math.PI / 2;
+            cabCeil.position.y = 1.48;
+            cabGroup.add(cabCeil);
+
+            // Cabin Glass Front Entrance Facing +Z (towards Reception Door)
+            const win = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.2, 2.4),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, metalness: 0.9 })
+            );
+            win.position.set(0, 0, 1.31);
+            cabGroup.add(win);
+
+            // Internal Indicator Screen
+            const cabScreenCanvas = document.createElement('canvas'); cabScreenCanvas.width = 128; cabScreenCanvas.height = 64;
+            const csctx = cabScreenCanvas.getContext('2d');
+            csctx.fillStyle = '#020617'; csctx.fillRect(0, 0, 128, 64);
+            csctx.fillStyle = '#10b981'; csctx.font = 'bold 26px "JetBrains Mono"';
+            csctx.textAlign = 'center'; csctx.textBaseline = 'middle';
+            csctx.fillText('LIFT G', 64, 32);
+            const csTex = new THREE.CanvasTexture(cabScreenCanvas);
+            const csMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.4), new THREE.MeshBasicMaterial({ map: csTex }));
+            csMesh.position.set(-1.1, 0.4, 0);
+            csMesh.rotation.y = Math.PI / 2;
+            cabGroup.add(csMesh);
+
+            return cabGroup;
+        }
+
+        function openDoorAnimation(floorNum, onDone) {
+            const doors = floorLandingDoors[floorNum];
+            if (!doors) { if (onDone) onDone(); return; }
+            gsap.to(doors.left.position, { x: -1.45, duration: 0.8, ease: "power2.out" });
+            gsap.to(doors.right.position, {
+                x: 1.45,
+                duration: 0.8,
+                ease: "power2.out",
+                onComplete: () => { if (onDone) onDone(); }
+            });
+        }
+
+        function closeDoorAnimation(floorNum, onDone) {
+            const doors = floorLandingDoors[floorNum];
+            if (!doors) { if (onDone) onDone(); return; }
+            gsap.to(doors.left.position, { x: -0.75, duration: 0.7, ease: "power2.in" });
+            gsap.to(doors.right.position, {
+                x: 0.75,
+                duration: 0.7,
+                ease: "power2.in",
+                onComplete: () => { if (onDone) onDone(); }
+            });
+        }
+
+        function callElevator(targetFloor) {
+            const floorNum = (targetFloor === 'ALL' || targetFloor === null) ? 0 : parseInt(targetFloor);
+            const targetY = floorNum * FLOOR_HEIGHT;
+
+            playElevatorChime();
+            currentLiftFloor = floorNum;
+
+            gsap.to(liftCabin.position, {
+                y: targetY + 1.6,
+                duration: Math.max(1.2, Math.abs(liftCabin.position.y - (targetY + 1.6)) * 0.18),
+                ease: "power2.inOut",
+                onUpdate: () => {
+                    const code = getFloorLabelFromFloorNum(currentLiftFloor);
+                    const labelEl = document.getElementById('lift-current-level');
+                    if (labelEl) labelEl.textContent = code;
+                    updateHeaderLiftStatus();
+                },
+                onComplete: () => {
+                    playChimeSound();
+                    openDoorAnimation(floorNum, () => {
+                        setTimeout(() => closeDoorAnimation(floorNum), 2500);
+                    });
+                }
+            });
+        }
+
+        function rideElevatorToFloor(targetFloorNum) {
+            closeElevatorPanelModal();
+            playElevatorChime();
+
+            const originFloor = currentHumanFloor;
+            const targetY = targetFloorNum * FLOOR_HEIGHT;
+
+            // 1. Open origin floor landing door
+            openDoorAnimation(originFloor, () => {
+                // 2. Step into the cabin
+                if (isHumanWalkMode) {
+                    gsap.to(camera.position, {
+                        x: 6.8,
+                        y: originFloor * FLOOR_HEIGHT + HUMAN_EYE_HEIGHT,
+                        z: -10.5,
+                        duration: 1.0,
+                        ease: "power1.inOut",
+                        onUpdate: () => {
+                            camera.lookAt(6.8, originFloor * FLOOR_HEIGHT + HUMAN_EYE_HEIGHT, 0);
+                            humanPos.copy(camera.position);
+                        },
+                        onComplete: () => {
+                            // 3. Close origin door
+                            closeDoorAnimation(originFloor, () => {
+                                // 4. Ride elevator cabin
+                                currentLiftFloor = targetFloorNum;
+                                currentHumanFloor = targetFloorNum;
+
+                                gsap.to(liftCabin.position, {
+                                    y: targetY + 1.6,
+                                    duration: 3.2,
+                                    ease: "power2.inOut",
+                                    onUpdate: () => {
+                                        camera.position.y = liftCabin.position.y - 1.6 + HUMAN_EYE_HEIGHT;
+                                        humanPos.y = camera.position.y;
+                                        updateHeaderLiftStatus();
+                                    },
+                                    onComplete: () => {
+                                        playChimeSound();
+                                        // 5. Open target floor door
+                                        openDoorAnimation(targetFloorNum, () => {
+                                            // 6. Step out into the hallway
+                                            gsap.to(camera.position, {
+                                                x: 6.8,
+                                                y: targetY + HUMAN_EYE_HEIGHT,
+                                                z: -6.5,
+                                                duration: 1.2,
+                                                ease: "power1.out",
+                                                onUpdate: () => {
+                                                    camera.lookAt(0, targetY + HUMAN_EYE_HEIGHT, 0);
+                                                    humanPos.copy(camera.position);
+                                                },
+                                                onComplete: () => {
+                                                    closeDoorAnimation(targetFloorNum);
+                                                    document.getElementById('human-pos-indicator').textContent = `${getFloorLabelFromFloorNum(targetFloorNum)} • Floor Hallway`;
+                                                    selectFloor(targetFloorNum);
+                                                }
+                                            });
+                                        });
+                                    }
+                                });
+                            });
+                        }
+                    });
+                } else {
+                    callElevator(targetFloorNum);
+                    selectFloor(targetFloorNum);
+                }
+            });
+        }
+
+        function getFloorLabelFromFloorNum(floorIdx) {
+            if (floorIdx === 0) return 'Ground (G)';
+            if (floorIdx === 1) return 'Floor 1 (Upper MRI)';
+            if (floorIdx === 7) return 'Roof Helipad (R)';
+            return `Floor ${floorIdx}`;
+        }
+
+        function updateHeaderLiftStatus() {
+            document.getElementById('header-lift-status').textContent = `Reception Lift: ${getFloorLabelFromFloorNum(currentLiftFloor)} • Ready`;
+        }
+
+        function openElevatorPanelModal() {
+            const modal = document.getElementById('elevator-panel-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            playClickSound();
+        }
+
+        function closeElevatorPanelModal() {
+            const modal = document.getElementById('elevator-panel-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            playClickSound();
+        }
+
+        /* ==========================================================================
+           7. FIRST-PERSON HUMAN WALK CONTROLS
+           ========================================================================== */
+
+        function setupHumanWalkKeyListeners() {
+            window.addEventListener('keydown', (e) => {
+                if (!isHumanWalkMode) return;
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': moveForward = true; break;
+                    case 'KeyS': case 'ArrowDown': moveBackward = true; break;
+                    case 'KeyA': case 'ArrowLeft': moveLeft = true; break;
+                    case 'KeyD': case 'ArrowRight': moveRight = true; break;
+                    case 'ShiftLeft': case 'ShiftRight': isSprinting = true; break;
+                    case 'KeyE': openElevatorPanelModal(); break;
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (!isHumanWalkMode) return;
+                switch (e.code) {
+                    case 'KeyW': case 'ArrowUp': moveForward = false; break;
+                    case 'KeyS': case 'ArrowDown': moveBackward = false; break;
+                    case 'KeyA': case 'ArrowLeft': moveLeft = false; break;
+                    case 'KeyD': case 'ArrowRight': moveRight = false; break;
+                    case 'ShiftLeft': case 'ShiftRight': isSprinting = false; break;
+                }
+            });
+
+            renderer.domElement.addEventListener('click', () => {
+                if (isHumanWalkMode && !isPointerLocked && !isAutomatedJourney) {
+                    renderer.domElement.requestPointerLock();
+                }
+            });
+
+            document.addEventListener('pointerlockchange', () => {
+                isPointerLocked = (document.pointerLockElement === renderer.domElement);
+                document.getElementById('fps-crosshair').style.display = (isHumanWalkMode && isPointerLocked) ? 'block' : 'none';
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isHumanWalkMode || !isPointerLocked || isAutomatedJourney) return;
+                humanEuler.y -= (e.movementX || 0) * 0.0024;
+                humanEuler.x -= (e.movementY || 0) * 0.0024;
+                humanEuler.x = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, humanEuler.x));
+            });
+        }
+
+        function toggleHumanWalkMode() {
+            isHumanWalkMode = !isHumanWalkMode;
+            const hud = document.getElementById('human-hud');
+            const pad = document.getElementById('virtual-walk-pad');
+            const btnTop = document.getElementById('btn-human-walk-top');
+            const btnBottom = document.getElementById('cam-walk');
+            const crosshair = document.getElementById('fps-crosshair');
+
+            if (isHumanWalkMode) {
+                controls.enabled = false;
+                hud.classList.remove('hidden');
+                pad.classList.remove('hidden');
+                btnTop.classList.add('active');
+                btnBottom.classList.add('active');
+                document.getElementById('human-walk-text').textContent = 'Exit Walk View';
+
+                camera.position.copy(humanPos);
+                camera.quaternion.setFromEuler(humanEuler);
+                playChimeSound();
+            } else {
+                controls.enabled = true;
+                hud.classList.add('hidden');
+                pad.classList.add('hidden');
+                btnTop.classList.remove('active');
+                btnBottom.classList.remove('active');
+                crosshair.style.display = 'none';
+                document.getElementById('human-walk-text').textContent = 'Enter Human Walk';
+
+                if (document.exitPointerLock) document.exitPointerLock();
+                setCameraPreset('iso');
+            }
+            playClickSound();
+        }
+
+        function startWalkMove(dir) {
+            if (dir === 'forward') moveForward = true;
+            if (dir === 'backward') moveBackward = true;
+            if (dir === 'left') moveLeft = true;
+            if (dir === 'right') moveRight = true;
+        }
+
+        function stopWalkMove() {
+            moveForward = false; moveBackward = false; moveLeft = false; moveRight = false;
+        }
+
+        function toggleSprint() {
+            isSprinting = !isSprinting;
+            document.getElementById('btn-sprint-toggle').textContent = isSprinting ? "Sprint: On" : "Sprint: Off";
+        }
+
+        function updateHumanWalk(delta) {
+            if (!isHumanWalkMode || isAutomatedJourney) return;
+
+            const speed = (isSprinting ? 12.0 : 5.5) * delta;
+            walkVelocity.set(0, 0, 0);
+
+            const forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), humanEuler.y);
+            const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), humanEuler.y);
+
+            if (moveForward) walkVelocity.add(forward);
+            if (moveBackward) walkVelocity.sub(forward);
+            if (moveRight) walkVelocity.add(right);
+            if (moveLeft) walkVelocity.sub(right);
+
+            if (walkVelocity.lengthSq() > 0) {
+                walkVelocity.normalize().multiplyScalar(speed);
+                humanPos.add(walkVelocity);
+
+                headBobTimer += delta * (isSprinting ? 14 : 9);
+                const baseFloorY = currentHumanFloor * FLOOR_HEIGHT;
+                humanPos.y = baseFloorY + HUMAN_EYE_HEIGHT + Math.sin(headBobTimer) * 0.05;
+            }
+
+            humanPos.x = Math.max(-54, Math.min(54, humanPos.x));
+            humanPos.z = Math.max(-54, Math.min(54, humanPos.z));
+
+            camera.position.copy(humanPos);
+            camera.quaternion.setFromEuler(humanEuler);
+        }
+
+        /* ==========================================================================
+           8. AUTOMATED CINEMATIC TOURS
+           ========================================================================== */
+
+        function startAutomatedHumanJourney(journeyType) {
+            if (!isHumanWalkMode) toggleHumanWalkMode();
+            isAutomatedJourney = true;
+
+            const banner = document.getElementById('journey-banner');
+            const title = document.getElementById('journey-title');
+            const desc = document.getElementById('journey-desc');
+            const progress = document.getElementById('journey-progress-bar');
+            banner.classList.remove('hidden');
+
+            playElevatorChime();
+
+            let waypoints = [];
+
+            if (journeyType === 'reception_to_mri') {
+                title.textContent = "JOURNEY: RECEPTION ➔ UPPER MRI (F1)";
+                desc.textContent = "Designer Reception Lounge ➔ Reception Lift Door ➔ Upper Floor 1 3T MRI Scanner";
+
+                waypoints = [
+                    { pos: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 5.5), look: new THREE.Vector3(0, 1.4, -4), dur: 2.5, desc: "[1/5] Inside Designer Reception Lounge..." },
+                    { pos: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, -4.5), look: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, -9.0), dur: 2.2, desc: "[2/5] Approaching Reception Lift Door..." },
+                    { pos: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, -10.5), look: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, 0), dur: 2.0, desc: "[3/5] Stepping through Reception Door into Smart Lift...", isLift: true, liftFloor: 0 },
+                    { pos: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT + FLOOR_HEIGHT, -10.5), look: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT + FLOOR_HEIGHT, 0), dur: 3.5, desc: "[4/5] Riding Lift up to Upper Floor 1...", isLift: true, liftFloor: 1 },
+                    { pos: new THREE.Vector3(-9.0, HUMAN_EYE_HEIGHT + FLOOR_HEIGHT, -7.0), look: new THREE.Vector3(-9, HUMAN_EYE_HEIGHT + FLOOR_HEIGHT, -12), dur: 3.0, desc: "[5/5] Arriving inside 3T High-Field MRI Scanner Suite!" }
+                ];
+
+            } else if (journeyType === 'parking_to_reception') {
+                title.textContent = "JOURNEY: VISITOR PARKING ➔ RECEPTION";
+                desc.textContent = "Parking B1 ➔ Campus Road ➔ Grand Entrance Portico ➔ Reception & Lift Area";
+
+                waypoints = [
+                    { pos: new THREE.Vector3(-37.5, HUMAN_EYE_HEIGHT, -37.5), look: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 0), dur: 2.5, desc: "[1/3] Walking from Visitor Parking B1..." },
+                    { pos: new THREE.Vector3(12.5, HUMAN_EYE_HEIGHT, 22.0), look: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 0), dur: 3.0, desc: "[2/3] Walking through Grand Entrance Portico..." },
+                    { pos: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 5.5), look: new THREE.Vector3(0, 1.4, -4), dur: 3.0, desc: "[3/3] Arrived at Designer Reception Lounge & Lift!" }
+                ];
+
+            } else if (journeyType === 'entrance_to_helipad') {
+                title.textContent = "JOURNEY: RECEPTION ➔ ROOFTOP HELIPAD";
+                desc.textContent = "Reception Lounge ➔ Reception Lift Door ➔ Express Lift to Level 7 ➔ Helicopter Landing Deck";
+
+                waypoints = [
+                    { pos: new THREE.Vector3(0, HUMAN_EYE_HEIGHT, 5.5), look: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, -9.0), dur: 2.0, desc: "[1/4] Walking from Reception Desk..." },
+                    { pos: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, -10.5), look: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT, 0), dur: 2.0, desc: "[2/4] Entering Smart Lift at Reception Door..." },
+                    { pos: new THREE.Vector3(6.8, HUMAN_EYE_HEIGHT + 7 * FLOOR_HEIGHT, -10.5), look: new THREE.Vector3(0, HUMAN_EYE_HEIGHT + 7 * FLOOR_HEIGHT, 0), dur: 4.5, desc: "[3/4] Ascending to Roof Helipad Level 7...", isLift: true, liftFloor: 7 },
+                    { pos: new THREE.Vector3(0, HUMAN_EYE_HEIGHT + 7 * FLOOR_HEIGHT, 6.0), look: new THREE.Vector3(0, HUMAN_EYE_HEIGHT + 7 * FLOOR_HEIGHT, 0), dur: 3.0, desc: "[4/4] Stepping onto Helicopter Landing Deck!" }
+                ];
+            }
+
+            executeJourneyStep(waypoints, 0, progress, desc, banner);
+        }
+
+        function executeJourneyStep(waypoints, index, progressEl, descEl, bannerEl) {
+            if (index >= waypoints.length) {
+                descEl.textContent = "Journey Complete! You can now walk around freely.";
+                setTimeout(() => {
+                    bannerEl.classList.add('hidden');
+                    isAutomatedJourney = false;
+                }, 2500);
+                return;
+            }
+
+            const step = waypoints[index];
+            descEl.textContent = step.desc;
+            progressEl.style.width = `${((index + 1) / waypoints.length) * 100}%`;
+
+            if (step.isLift) callElevator(step.liftFloor);
+
+            gsap.to(camera.position, {
+                x: step.pos.x,
+                y: step.pos.y,
+                z: step.pos.z,
+                duration: step.dur,
+                ease: "power1.inOut",
+                onUpdate: () => {
+                    camera.lookAt(step.look);
+                    humanPos.copy(camera.position);
+                },
+                onComplete: () => {
+                    executeJourneyStep(waypoints, index + 1, progressEl, descEl, bannerEl);
+                }
+            });
+        }
+
+        function startWalkToModalItem() {
+            if (!currentModalItem) return;
+            closeModal();
+            if (!isHumanWalkMode) toggleHumanWalkMode();
+
+            const targetY = (currentModalItem.floorId !== undefined ? currentModalItem.floorId : 0) * FLOOR_HEIGHT + HUMAN_EYE_HEIGHT;
+            gsap.to(camera.position, {
+                x: currentModalItem.x,
+                y: targetY,
+                z: currentModalItem.z,
+                duration: 3.0,
+                ease: "power2.inOut",
+                onUpdate: () => humanPos.copy(camera.position)
+            });
+        }
+
+        /* ==========================================================================
+           9. CAMERA PRESETS & THEMES
+           ========================================================================== */
+
+        function setCameraPreset(mode) {
+            document.querySelectorAll('footer button[id^="cam-"]').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`cam-${mode}`);
+            if (btn) btn.classList.add('active');
+
+            if (mode === 'reception') {
+                if (!isHumanWalkMode) toggleHumanWalkMode();
+                humanPos.set(0, HUMAN_EYE_HEIGHT, 5.5);
+                humanEuler.set(0, 0, 0, 'YXZ');
+                camera.position.copy(humanPos);
+                camera.quaternion.setFromEuler(humanEuler);
+                selectFloor(0);
+                return;
+            }
+
+            if (isHumanWalkMode) toggleHumanWalkMode();
+
+            if (mode === 'iso') {
+                gsap.to(camera.position, { x: 65, y: 55, z: 75, duration: 1.4, ease: "power2.out" });
+                gsap.to(controls.target, { x: 0, y: 12, z: 0, duration: 1.4, ease: "power2.out" });
+            } else if (mode === 'mri') {
+                gsap.to(camera.position, { x: -14, y: 12, z: -16, duration: 1.4, ease: "power2.out" });
+                gsap.to(controls.target, { x: -9, y: FLOOR_HEIGHT + 1.5, z: -7, duration: 1.4, ease: "power2.out" });
+            } else if (mode === 'campus') {
+                gsap.to(camera.position, { x: 0, y: 110, z: 40, duration: 1.4, ease: "power2.out" });
+                gsap.to(controls.target, { x: 0, y: 0, z: 0, duration: 1.4, ease: "power2.out" });
+            } else if (mode === 'helipad') {
+                gsap.to(camera.position, { x: 20, y: 48, z: 25, duration: 1.4, ease: "power2.out" });
+                gsap.to(controls.target, { x: 0, y: 32, z: 0, duration: 1.4, ease: "power2.out" });
+            }
+            playClickSound();
+        }
+
+        function cycleEnvironmentTheme() {
+            currentThemeIndex = (currentThemeIndex + 1) % THEMES.length;
+            const themeName = THEMES[currentThemeIndex];
+            document.getElementById('theme-label').textContent = themeName;
+            const icon = document.getElementById('theme-icon');
+
+            if (themeName === 'Daylight') {
+                scene.background.setHex(0x070b14);
+                ambientLight.color.setHex(0xffffff); ambientLight.intensity = 0.85;
+                dirLight.color.setHex(0xfffaed); dirLight.intensity = 1.35;
+                icon.className = "fa-solid fa-sun text-amber-400";
+            } else if (themeName === 'Sunset') {
+                scene.background.setHex(0x1a0f1f);
+                ambientLight.color.setHex(0xfda4af); ambientLight.intensity = 0.65;
+                dirLight.color.setHex(0xf97316); dirLight.intensity = 1.5;
+                icon.className = "fa-solid fa-cloud-sun text-orange-400";
+            } else if (themeName === 'Cyber Night') {
+                scene.background.setHex(0x020617);
+                ambientLight.color.setHex(0x38bdf8); ambientLight.intensity = 0.55;
+                dirLight.color.setHex(0x818cf8); dirLight.intensity = 0.9;
+                icon.className = "fa-solid fa-moon text-sky-400";
+            } else if (themeName === 'Blueprint') {
+                scene.background.setHex(0x031d38);
+                ambientLight.color.setHex(0x38bdf8); ambientLight.intensity = 0.9;
+                dirLight.color.setHex(0xffffff); dirLight.intensity = 0.5;
+                icon.className = "fa-solid fa-compass-drafting text-indigo-400";
+            }
+            playClickSound();
+        }
+
+        function resetCamera() { setCameraPreset('reception'); }
+
+        function toggleExplodedView() {
+            isExploded = !isExploded;
+            document.getElementById('btn-explode-text').textContent = isExploded ? "Collapse View" : "Exploded View";
+            document.getElementById('btn-explode').classList.toggle('active', isExploded);
+
+            Object.keys(floorGroups).forEach(k => {
+                const floorId = parseInt(k);
+                const fg = floorGroups[k];
+                const targetY = isExploded ? fg.userData.baseY + floorId * 4.5 : fg.userData.baseY;
+                gsap.to(fg.position, { y: targetY, duration: 1.2, ease: "back.out(1.2)" });
+            });
+            playClickSound();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const pFloors = document.getElementById('panel-floors');
+            const pBlocks = document.getElementById('panel-blocks');
+            const tFloors = document.getElementById('tab-floors');
+            const tBlocks = document.getElementById('tab-blocks');
+
+            if (tab === 'floors') {
+                pFloors.classList.remove('hidden'); pBlocks.classList.add('hidden');
+                tFloors.className = "w-1/2 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-md";
+                tBlocks.className = "w-1/2 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white";
+            } else {
+                pFloors.classList.add('hidden'); pBlocks.classList.remove('hidden');
+                tFloors.className = "w-1/2 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white";
+                tBlocks.className = "w-1/2 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white shadow-md";
+            }
+            playClickSound();
+        }
+
+        function selectFloor(floorId) {
+            currentSelectedFloor = floorId;
+            document.getElementById('current-floor-indicator').textContent = floorId === 'ALL' ? 'ALL' : (floorId === 0 ? 'G' : (floorId === 7 ? 'R' : `F${floorId}`));
+
+            document.querySelectorAll('#panel-floors button').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`btn-floor-${floorId}`);
+            if (btn) btn.classList.add('active');
+
+            if (floorId === 'ALL') {
+                Object.keys(floorGroups).forEach(k => floorGroups[k].visible = true);
+                updateInspector(FLOOR_DATA['ALL'], 'FLOOR');
+            } else {
+                Object.keys(floorGroups).forEach(k => floorGroups[k].visible = (parseInt(k) === parseInt(floorId)));
+                updateInspector(FLOOR_DATA[floorId], 'FLOOR');
+                if (!isHumanWalkMode) {
+                    gsap.to(controls.target, { y: floorId * FLOOR_HEIGHT + 2, duration: 1, ease: "power2.out" });
+                }
+            }
+            updateDirectoryList();
+            playClickSound();
+        }
+
+        function focusOnCampusBlock(blockId) {
+            const block = CAMPUS_BLOCKS.find(b => b.id === blockId);
+            if (!block) return;
+            currentSelectedBlock = block;
+            document.querySelectorAll('#panel-blocks button[id^="grid-b"]').forEach(b => b.classList.remove('ring-2', 'ring-sky-400'));
+            const gridBtn = document.getElementById(`grid-b${blockId}`);
+            if (gridBtn) gridBtn.classList.add('ring-2', 'ring-sky-400');
+
+            document.getElementById('b-info-title').textContent = block.name;
+            document.getElementById('b-info-type').textContent = block.type;
+            document.getElementById('b-info-desc').textContent = block.desc;
+            updateInspector(block, 'BLOCK');
+
+            if (isHumanWalkMode) toggleHumanWalkMode();
+            gsap.to(camera.position, { x: block.x + 25, y: 22, z: block.z + 30, duration: 1.4, ease: "power2.out" });
+            gsap.to(controls.target, { x: block.x, y: 1.0, z: block.z, duration: 1.4, ease: "power2.out" });
+            playClickSound();
+        }
+
+        /* ==========================================================================
+           10. DIRECTORY & RAYCASTING
+           ========================================================================== */
+
+        function updateInspector(item, type) {
+            const hBadge = document.getElementById('insp-badge');
+            const hTitle = document.getElementById('insp-title');
+            const hDesc = document.getElementById('insp-desc');
+            const hIcon = document.getElementById('insp-icon-box');
+
+            if (type === 'BLOCK') {
+                hBadge.textContent = `BLOCK ${item.id} • ${item.type}`;
+                hTitle.textContent = item.name;
+                hDesc.textContent = item.desc;
+                hIcon.innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+            } else if (type === 'ROOM') {
+                hBadge.textContent = `${item.category} • ${item.type}`;
+                hTitle.textContent = item.name;
+                hDesc.textContent = `Room ID: ${item.id} • Floor Level ${item.floorId !== undefined ? item.floorId : 'G'}`;
+                hIcon.innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+            } else {
+                hBadge.textContent = item.type || "OVERVIEW";
+                hTitle.textContent = item.name;
+                hDesc.textContent = item.description;
+                hIcon.innerHTML = `<i class="fa-solid fa-hospital"></i>`;
+            }
+        }
+
+        function updateDirectoryList() {
+            const list = document.getElementById('directory-list');
+            const count = document.getElementById('directory-count');
+            list.innerHTML = '';
+
+            let items = [];
+            if (currentSelectedFloor === 'ALL') {
+                items = [...CAMPUS_BLOCKS.map(b => ({ ...b, isBlockItem: true })), ...FLOOR_DATA['ALL'].roomsList];
+            } else {
+                const fData = FLOOR_DATA[currentSelectedFloor];
+                if (fData && fData.roomsList) items = fData.roomsList;
+            }
+
+            count.textContent = `${items.length} Items`;
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-2 rounded-xl bg-slate-900/70 hover:bg-sky-950/60 border border-slate-800 hover:border-sky-500/40 cursor-pointer transition-all flex items-center justify-between";
+                div.onclick = () => onDirectoryItemClick(item);
+
+                const icon = item.icon || (item.isParking ? 'fa-car' : 'fa-door-open');
+                const badgeText = item.isBlockItem ? `B${item.id}` : (item.id || 'Unit');
+                const badgeColor = item.isParking ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300';
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-sky-400 text-xs">
+                            <i class="fa-solid ${icon}"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-white">${item.name}</div>
+                            <div class="text-[10px] text-slate-400">${item.type || item.category || 'Facility'}</div>
+                        </div>
+                    </div>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded mono ${badgeColor}">${badgeText}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function onDirectoryItemClick(item) {
+            if (item.isBlockItem) focusOnCampusBlock(item.id);
+            else openRoomModal(item);
+        }
+
+        function handleSearch(query) {
+            const clearBtn = document.getElementById('btn-clear-search');
+            clearBtn.classList.toggle('hidden', query.trim().length === 0);
+
+            if (!query.trim()) { updateDirectoryList(); return; }
+
+            const q = query.toLowerCase();
+            const allItems = [...CAMPUS_BLOCKS.map(b => ({ ...b, isBlockItem: true })), ...FLOOR_DATA['ALL'].roomsList];
+            const matched = allItems.filter(item =>
+                (item.name && item.name.toLowerCase().includes(q)) ||
+                (item.type && item.type.toLowerCase().includes(q)) ||
+                (item.id && item.id.toString().toLowerCase().includes(q))
+            );
+
+            const list = document.getElementById('directory-list');
+            const count = document.getElementById('directory-count');
+            list.innerHTML = '';
+            count.textContent = `${matched.length} Found`;
+
+            matched.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-2 rounded-xl bg-slate-900/70 hover:bg-sky-950/60 border border-slate-800 hover:border-sky-500/40 cursor-pointer transition-all flex items-center justify-between";
+                div.onclick = () => onDirectoryItemClick(item);
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid ${item.icon || 'fa-location-dot'} text-sky-400 text-xs"></i>
+                        <span class="text-xs font-semibold text-white">${item.name}</span>
+                    </div>
+                    <span class="text-[9px] text-slate-400 mono">${item.isBlockItem ? `B${item.id}` : item.id}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            handleSearch('');
+        }
+
+        function filterTag(tag) {
+            document.querySelectorAll('.tag-chip').forEach(b => {
+                b.classList.remove('active', 'bg-sky-600', 'text-white', 'font-semibold');
+                b.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            event.currentTarget.classList.add('active', 'bg-sky-600', 'text-white', 'font-semibold');
+
+            if (tag === 'ALL') { updateDirectoryList(); return; }
+
+            const allItems = [...CAMPUS_BLOCKS.map(b => ({ ...b, isBlockItem: true })), ...FLOOR_DATA['ALL'].roomsList];
+            const filtered = allItems.filter(item => {
+                if (tag === 'RECEPTION') return item.category === 'RECEPTION' || item.id === 11;
+                if (tag === 'MRI') return item.category === 'MRI' || item.id === 'F1-MRI';
+                if (tag === 'PARKING') return item.isParking || (item.tags && item.tags.includes('PARKING'));
+                if (tag === 'LIFT') return item.category === 'LIFT' || item.id === 7;
+                return false;
+            });
+
+            const list = document.getElementById('directory-list');
+            const count = document.getElementById('directory-count');
+            list.innerHTML = '';
+            count.textContent = `${filtered.length} Items`;
+
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "p-2 rounded-xl bg-slate-900/70 hover:bg-sky-950/60 border border-slate-800 hover:border-sky-500/40 cursor-pointer transition-all flex items-center justify-between";
+                div.onclick = () => onDirectoryItemClick(item);
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid ${item.icon || 'fa-tag'} text-sky-400 text-xs"></i>
+                        <span class="text-xs font-semibold text-white">${item.name}</span>
+                    </div>
+                    <span class="text-[9px] text-slate-400 mono">${item.isBlockItem ? `B${item.id}` : item.id}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function onPointerDown(event) {
+            if (isHumanWalkMode) return;
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(interactiveObjects, true);
+
+            if (intersects.length > 0) {
+                let hit = intersects[0].object;
+                while (hit && !hit.userData.isElevatorDoor && !hit.userData.isCampusBlock && !hit.userData.isRoom && hit.parent) {
+                    hit = hit.parent;
+                }
+                if (hit && hit.userData.isElevatorDoor) openElevatorPanelModal();
+                else if (hit && hit.userData.isCampusBlock) focusOnCampusBlock(hit.userData.blockId);
+                else if (hit && hit.userData.isRoom) openRoomModal(hit.userData.data);
+            }
+        }
+
+        let currentModalItem = null;
+
+        function openRoomModal(room) {
+            currentModalItem = room;
+            document.getElementById('modal-title').textContent = room.name;
+            document.getElementById('modal-category').textContent = room.category || room.type || "FACILITY";
+            document.getElementById('modal-desc').textContent = room.desc || `High-performance medical facility equipped with modern clinical infrastructure and direct elevator shaft access.`;
+            document.getElementById('modal-location').textContent = `Floor ${room.floorId !== undefined ? room.floorId : 'G'}`;
+            document.getElementById('modal-stats').textContent = "Operational 24/7";
+
+            document.getElementById('modal-icon').innerHTML = `<i class="fa-solid ${room.icon || 'fa-stethoscope'}"></i>`;
+
+            const modal = document.getElementById('modal-container');
+            const card = document.getElementById('modal-card');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); card.classList.remove('scale-95'); }, 10);
+            playClickSound();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal-container');
+            const card = document.getElementById('modal-card');
+            modal.classList.add('opacity-0'); card.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            playClickSound();
+        }
+
+        function startNavigationToModalItem() {
+            if (!currentModalItem) return;
+            closeModal();
+            const startPos = new THREE.Vector3(12.5, 0.5, 12.5);
+            const targetPos = currentModalItem.worldCenter || new THREE.Vector3(currentModalItem.x, (currentModalItem.floorId !== undefined ? currentModalItem.floorId : 0) * FLOOR_HEIGHT, currentModalItem.z);
+
+            clearNavigationPath();
+            activeNavCurve = new THREE.CatmullRomCurve3([startPos, new THREE.Vector3(0, targetPos.y + 0.3, 0), targetPos]);
+            navigationPathMesh = new THREE.Mesh(new THREE.TubeGeometry(activeNavCurve, 64, 0.22, 8, false), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.85 }));
+            scene.add(navigationPathMesh);
+
+            navigationPulseMesh = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+            scene.add(navigationPulseMesh);
+
+            document.getElementById('wayfinding-banner').classList.remove('hidden');
+            document.getElementById('way-target').textContent = currentModalItem.name;
+            playChimeSound();
+        }
+
+        function clearNavigationPath() {
+            if (navigationPathMesh) { scene.remove(navigationPathMesh); navigationPathMesh = null; }
+            if (navigationPulseMesh) { scene.remove(navigationPulseMesh); navigationPulseMesh = null; }
+            activeNavCurve = null;
+            document.getElementById('wayfinding-banner').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           11. AUDIO SYNTHESIZERS & ANIMATION LOOP
+           ========================================================================== */
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playClickSound() {
+            if (!audioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) { }
+        }
+
+        function playElevatorChime() {
+            if (!audioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(880.00, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+            } catch (e) { }
+        }
+
+        function playChimeSound() {
+            if (!audioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            } catch (e) { }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('audio-icon').className = audioEnabled ? 'fa-solid fa-volume-high text-sky-400' : 'fa-solid fa-volume-xmark text-slate-500';
+            if (audioEnabled) playClickSound();
+        }
+
+        let lastTime = performance.now();
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const delta = Math.min((now - lastTime) / 1000, 0.1);
+            lastTime = now;
+
+            if (!isHumanWalkMode) controls.update();
+            else updateHumanWalk(delta);
+
+            if (helicopterRotor) helicopterRotor.rotation.y += 0.35;
+
+            if (activeNavCurve && navigationPulseMesh) {
+                navAnimTime = (navAnimTime + 0.006) % 1.0;
+                const pointOnCurve = activeNavCurve.getPointAt(navAnimTime);
+                if (pointOnCurve) navigationPulseMesh.position.copy(pointOnCurve);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initScene();
+            animate();
+        });
+    </script>
+</body>
+
+</html>

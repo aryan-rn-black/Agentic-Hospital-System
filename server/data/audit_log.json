@@ -1,0 +1,880 @@
+[
+  {
+    "entryIndex": 0,
+    "timestamp": "2026-11-16T00:00:00.000Z",
+    "actor": {
+      "userID": "SYSTEM",
+      "name": "AHS Genesis Core",
+      "role": "System"
+    },
+    "action": "CHAIN_INITIALIZED",
+    "details": {
+      "note": "AHS Tamper-Proof Cryptographic Audit Ledger Initialized"
+    },
+    "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "currentHash": "f354456ac42aef32151e87d8d34907655a1c23557dce70acb49e21534c3bd61d",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 1,
+    "timestamp": "2026-11-16T17:19:54.364Z",
+    "actor": {
+      "userID": "SYSTEM",
+      "name": "Database Seed Engine",
+      "role": "System"
+    },
+    "action": "DATABASE_SEEDED",
+    "details": {
+      "usersCount": 7,
+      "bedsCount": 12,
+      "inventoryCount": 6,
+      "draftsCount": 2
+    },
+    "prevHash": "f354456ac42aef32151e87d8d34907655a1c23557dce70acb49e21534c3bd61d",
+    "currentHash": "c01f931a143c13dbacc257bbfacd764f636930d43c9176683301a70e32b386e8",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 2,
+    "timestamp": "2026-11-16T17:33:29.458Z",
+    "actor": {
+      "userID": "agt-clinical",
+      "name": "ClinicalAgent",
+      "role": "AutonomousClinicalAgent"
+    },
+    "action": "AI_DIAGNOSIS_DRAFT_GENERATED",
+    "details": {
+      "draftID": "draft-9457",
+      "patientID": "usr-pat-001",
+      "riskLevel": "Critical",
+      "aiConfidence": 0.94
+    },
+    "prevHash": "c01f931a143c13dbacc257bbfacd764f636930d43c9176683301a70e32b386e8",
+    "currentHash": "df12a3d3bdef7db38f274a9b309c6fdb5bcb8b144af4a011e98a0df16679d0f7",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 3,
+    "timestamp": "2026-11-16T17:33:29.461Z",
+    "actor": {
+      "userID": "agt-routing",
+      "name": "RoutingAgent",
+      "role": "AutonomousRoutingAgent"
+    },
+    "action": "INDOOR_ROUTE_COMPUTED",
+    "details": {
+      "origin": "Reception Waiting Lounge",
+      "destination": "3T High-Field MRI Scanner Suite",
+      "accessibleMode": true
+    },
+    "prevHash": "df12a3d3bdef7db38f274a9b309c6fdb5bcb8b144af4a011e98a0df16679d0f7",
+    "currentHash": "ac6737018f800872e56d0c2acd429aea127840466d1e9a6f6d2003737bbda52a",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 4,
+    "timestamp": "2026-11-16T17:33:29.463Z",
+    "actor": {
+      "userID": "agt-bed",
+      "name": "BedAllocationAgent",
+      "role": "AutonomousBedAllocationAgent"
+    },
+    "action": "BED_ALLOCATION_RECOMMENDED",
+    "details": {
+      "patientName": "Critical Admission",
+      "acuityScore": 5,
+      "targetType": "ICU",
+      "recommendedBedID": "BED-F2-ICU-04",
+      "wardNo": "Ward F2-ICU",
+      "floor": "F2",
+      "rationale": "Acuity score 5 matched to ICU bed in Ward F2-ICU.",
+      "timestamp": "2026-11-16T17:33:29.463Z"
+    },
+    "prevHash": "ac6737018f800872e56d0c2acd429aea127840466d1e9a6f6d2003737bbda52a",
+    "currentHash": "9176fa978f30f617e064612000eea6c84b368855ab572882c45aa8014c35426c",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 5,
+    "timestamp": "2026-11-16T17:33:29.465Z",
+    "actor": {
+      "userID": "test",
+      "name": "Test Nurse",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F2-ICU-04",
+      "previousStatus": "Available",
+      "newStatus": "Cleaning",
+      "updates": {
+        "status": "Cleaning",
+        "cleaningRequestedAt": "2026-11-16T17:33:29.464Z",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0
+      }
+    },
+    "prevHash": "9176fa978f30f617e064612000eea6c84b368855ab572882c45aa8014c35426c",
+    "currentHash": "a14e0c4d57940c6a1c9bdb55ca72280f8a8195c6f1aaf1a47767b998ca5c85d3",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 6,
+    "timestamp": "2026-11-16T17:33:29.468Z",
+    "actor": {
+      "userID": "usr-csd-001",
+      "name": "Elena Rostova",
+      "role": "CSSDManager"
+    },
+    "action": "REFILL_ORDER_APPROVED",
+    "details": {
+      "orderID": "ORD-2026-081",
+      "itemID": "INV-SURG-01",
+      "quantityAdded": 6
+    },
+    "prevHash": "a14e0c4d57940c6a1c9bdb55ca72280f8a8195c6f1aaf1a47767b998ca5c85d3",
+    "currentHash": "98e7c1233e3605c0872e632af361168311c909504ac9b7621dfcb345c2f9f75d",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 7,
+    "timestamp": "2026-11-16T17:59:55.910Z",
+    "actor": {
+      "userID": "agt-inventory",
+      "name": "InventoryAgent",
+      "role": "AutonomousInventoryAgent"
+    },
+    "action": "REFILL_ORDER_AUTO_DRAFTED",
+    "details": {
+      "orderID": "ORD-5909",
+      "itemID": "INV-SURG-04",
+      "itemName": "Orthopedic Major Joint Arthroplasty Tray",
+      "quantity": 5,
+      "status": "PendingApproval",
+      "orderDate": "2026-11-16T17:59:55.909Z",
+      "requestedBy": "Autonomous InventoryAgent (Stock: 1 <= Reorder: 3)",
+      "approvedBy": null,
+      "urgency": "CriticalOT",
+      "rationale": "Automated inventory replenishment triggered: Current stock of 1 Trays fell below reorder threshold of 3."
+    },
+    "prevHash": "98e7c1233e3605c0872e632af361168311c909504ac9b7621dfcb345c2f9f75d",
+    "currentHash": "96f50353389a48418cd6f67c6e1dcbf5dba7fb6f8901fcea4b3124a3dd352d93",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 8,
+    "timestamp": "2026-11-16T17:59:56.496Z",
+    "actor": {
+      "userID": "usr-doc-001",
+      "name": "Dr. Evelyn Reed, MD, FACC",
+      "role": "Doctor"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Doctor",
+      "email": "doctor@ahs.med"
+    },
+    "prevHash": "96f50353389a48418cd6f67c6e1dcbf5dba7fb6f8901fcea4b3124a3dd352d93",
+    "currentHash": "f9c2cb5b2162fb15957e2c5c0c7d789ed72031bca3d0407c65080c65d695b693",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 9,
+    "timestamp": "2026-11-16T18:00:00.912Z",
+    "actor": {
+      "userID": "agt-inventory",
+      "name": "InventoryAgent",
+      "role": "AutonomousInventoryAgent"
+    },
+    "action": "REFILL_ORDER_AUTO_DRAFTED",
+    "details": {
+      "orderID": "ORD-0910",
+      "itemID": "INV-SURG-05",
+      "itemName": "Vascular Micro-Suture 6-0 Prolene (Box of 36)",
+      "quantity": 12,
+      "status": "PendingApproval",
+      "orderDate": "2026-11-16T18:00:00.910Z",
+      "requestedBy": "Autonomous InventoryAgent (Stock: 4 <= Reorder: 8)",
+      "approvedBy": null,
+      "urgency": "Routine",
+      "rationale": "Automated inventory replenishment triggered: Current stock of 4 Boxes fell below reorder threshold of 8."
+    },
+    "prevHash": "f9c2cb5b2162fb15957e2c5c0c7d789ed72031bca3d0407c65080c65d695b693",
+    "currentHash": "b124c41e2daca78d8befe601494bd3a3364b05d4010a1e82eb75f16431765361",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 10,
+    "timestamp": "2026-11-16T18:00:05.897Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794852005897",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-9457",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 26,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Clinical Agent Automated Summary: Acute Coronary Syndrome / Non-ST Ele...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-16T18:00:05.897Z"
+    },
+    "prevHash": "b124c41e2daca78d8befe601494bd3a3364b05d4010a1e82eb75f16431765361",
+    "currentHash": "4eac8c9fe3b7f04a700905d29dff2066446a530219ff6697ed6ed41d72383fd3",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 11,
+    "timestamp": "2026-11-16T18:00:05.902Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794852005902",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-001",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 46,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Non-ST Elevation Myocardial Infarction (NSTEMI) secondary to acu...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-16T18:00:05.902Z"
+    },
+    "prevHash": "4eac8c9fe3b7f04a700905d29dff2066446a530219ff6697ed6ed41d72383fd3",
+    "currentHash": "be60a50a4db9f2ecdf915844958a3226ac3c21d725992e04d6826a7d1bd1a3db",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 12,
+    "timestamp": "2026-11-16T18:00:34.089Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Nurse",
+      "email": "nurse@ahs.med"
+    },
+    "prevHash": "be60a50a4db9f2ecdf915844958a3226ac3c21d725992e04d6826a7d1bd1a3db",
+    "currentHash": "71e87b37889ca3d9a44d9683e75a24c35a547b4ff606c9d77300423e050a8ea4",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 13,
+    "timestamp": "2026-11-16T18:00:38.658Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F5-RH-01",
+      "previousStatus": "Available",
+      "newStatus": "Cleaning",
+      "updates": {
+        "status": "Cleaning",
+        "cleaningRequestedAt": "2026-11-16T18:00:38.654Z",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0
+      }
+    },
+    "prevHash": "71e87b37889ca3d9a44d9683e75a24c35a547b4ff606c9d77300423e050a8ea4",
+    "currentHash": "422cd67543873ae39a9f52a60c40745ca5d980b98b0d805cd5f13a4cfdebe4b3",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 14,
+    "timestamp": "2026-11-16T18:40:11.813Z",
+    "actor": {
+      "userID": "agt-clinical",
+      "name": "ClinicalAgent",
+      "role": "AutonomousClinicalAgent"
+    },
+    "action": "AI_DIAGNOSIS_DRAFT_GENERATED",
+    "details": {
+      "draftID": "draft-1811",
+      "patientID": "usr-pat-001",
+      "riskLevel": "Critical",
+      "aiConfidence": 0.94
+    },
+    "prevHash": "422cd67543873ae39a9f52a60c40745ca5d980b98b0d805cd5f13a4cfdebe4b3",
+    "currentHash": "b71f58cb2318ad45c9448dd6a27307226fd7b56196af0e54ae6a5d5ae34f4787",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 15,
+    "timestamp": "2026-11-16T18:40:11.815Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "APPOINTMENT_BOOKED",
+    "details": {
+      "appointmentID": "apt-1807",
+      "patientName": "Johnathan Vance",
+      "department": "Interventional Cardiology & Emergency ICU"
+    },
+    "prevHash": "b71f58cb2318ad45c9448dd6a27307226fd7b56196af0e54ae6a5d5ae34f4787",
+    "currentHash": "e9caa147bf18ccc4a5c1a58c8f1dd0d5f1379839afd14d67103a7eae6d86bc01",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 16,
+    "timestamp": "2026-11-16T18:40:11.830Z",
+    "actor": {
+      "userID": "agt-routing",
+      "name": "RoutingAgent",
+      "role": "AutonomousRoutingAgent"
+    },
+    "action": "INDOOR_ROUTE_COMPUTED",
+    "details": {
+      "origin": "Reception Waiting Lounge",
+      "destination": "Critical Intensive Care Unit (ICU)",
+      "accessibleMode": true
+    },
+    "prevHash": "e9caa147bf18ccc4a5c1a58c8f1dd0d5f1379839afd14d67103a7eae6d86bc01",
+    "currentHash": "dfe9f4d4f69a6d5a255dc5e771e0df44144caf68974fc3853f9c56dcaf35f557",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 17,
+    "timestamp": "2026-11-16T18:44:41.541Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F2-ICU-01",
+      "previousStatus": "Reserved",
+      "newStatus": "Available",
+      "updates": {
+        "status": "Available",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0,
+        "cleaningRequestedAt": null
+      }
+    },
+    "prevHash": "dfe9f4d4f69a6d5a255dc5e771e0df44144caf68974fc3853f9c56dcaf35f557",
+    "currentHash": "aea9216e183d86ad8e2d29756f05117539a30be0337bed645341c69fef170526",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 18,
+    "timestamp": "2026-11-16T18:44:43.675Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F2-ICU-02",
+      "previousStatus": "Occupied",
+      "newStatus": "Available",
+      "updates": {
+        "status": "Available",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0,
+        "cleaningRequestedAt": null
+      }
+    },
+    "prevHash": "aea9216e183d86ad8e2d29756f05117539a30be0337bed645341c69fef170526",
+    "currentHash": "d5123442b6999d14c71be8ec4908a5aad7227c903e524b10467a461c5dd7bba7",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 19,
+    "timestamp": "2026-11-16T18:44:44.635Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F2-ICU-03",
+      "previousStatus": "Cleaning",
+      "newStatus": "Available",
+      "updates": {
+        "status": "Available",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0,
+        "cleaningRequestedAt": null
+      }
+    },
+    "prevHash": "d5123442b6999d14c71be8ec4908a5aad7227c903e524b10467a461c5dd7bba7",
+    "currentHash": "48f21ec0172ad506ce439de9488ceb64fa28ef4a47e021faae159917a86cbb8b",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 20,
+    "timestamp": "2026-11-16T18:44:48.369Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "BED_STATUS_CHANGED",
+    "details": {
+      "bedID": "BED-F2-ICU-04",
+      "previousStatus": "Cleaning",
+      "newStatus": "Available",
+      "updates": {
+        "status": "Available",
+        "patientID": null,
+        "patientName": null,
+        "acuityScore": 0,
+        "cleaningRequestedAt": null
+      }
+    },
+    "prevHash": "48f21ec0172ad506ce439de9488ceb64fa28ef4a47e021faae159917a86cbb8b",
+    "currentHash": "c3db084b069c723225f1dadd3c4ecaf5712aa1cb5275b4a2c27f36cc07be4d0c",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 21,
+    "timestamp": "2026-11-16T18:44:54.776Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "STAFF_ATTENDANCE_CHECKED_IN",
+    "details": {
+      "time": "12:14 am"
+    },
+    "prevHash": "c3db084b069c723225f1dadd3c4ecaf5712aa1cb5275b4a2c27f36cc07be4d0c",
+    "currentHash": "a6471c1d10152457307d06149aea0d3d57ba672989c8abfb8951f09da1a7c64a",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 22,
+    "timestamp": "2026-11-16T18:50:19.404Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794855019404",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-1811",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 10,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Clinical Agent Automated Summary: Acute Coronary Syndrome / Non-ST Ele...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-16T18:50:19.404Z"
+    },
+    "prevHash": "a6471c1d10152457307d06149aea0d3d57ba672989c8abfb8951f09da1a7c64a",
+    "currentHash": "d9e7088b6d2afa1f5cffe2961a5fbb70e15e98c2bc4c7c72bf211af17d97a08e",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 23,
+    "timestamp": "2026-11-16T19:14:56.064Z",
+    "actor": {
+      "userID": "SYSTEM",
+      "name": "Database Seed Engine",
+      "role": "System"
+    },
+    "action": "DATABASE_SEEDED",
+    "details": {
+      "usersCount": 19,
+      "bedsCount": 12,
+      "inventoryCount": 6,
+      "draftsCount": 2
+    },
+    "prevHash": "d9e7088b6d2afa1f5cffe2961a5fbb70e15e98c2bc4c7c72bf211af17d97a08e",
+    "currentHash": "d2d3a69fe66027f39768f557a7ea9be1803619469f2b5b809ee0d0806e429cf9",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 24,
+    "timestamp": "2026-11-16T19:25:55.618Z",
+    "actor": {
+      "userID": "agt-inventory",
+      "name": "InventoryAgent",
+      "role": "AutonomousInventoryAgent"
+    },
+    "action": "REFILL_ORDER_AUTO_DRAFTED",
+    "details": {
+      "orderID": "ORD-5614",
+      "itemID": "INV-SURG-04",
+      "itemName": "Orthopedic Major Joint Arthroplasty Tray",
+      "quantity": 5,
+      "status": "PendingApproval",
+      "orderDate": "2026-11-16T19:25:55.614Z",
+      "requestedBy": "Autonomous InventoryAgent (Stock: 1 <= Reorder: 3)",
+      "approvedBy": null,
+      "urgency": "CriticalOT",
+      "rationale": "Automated inventory replenishment triggered: Current stock of 1 Trays fell below reorder threshold of 3."
+    },
+    "prevHash": "d2d3a69fe66027f39768f557a7ea9be1803619469f2b5b809ee0d0806e429cf9",
+    "currentHash": "cf86a0da5bc6e567bb6c718d1d8f0801b9db311ebe2d273be5d3a1ec86698247",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 25,
+    "timestamp": "2026-11-16T19:26:00.624Z",
+    "actor": {
+      "userID": "agt-inventory",
+      "name": "InventoryAgent",
+      "role": "AutonomousInventoryAgent"
+    },
+    "action": "REFILL_ORDER_AUTO_DRAFTED",
+    "details": {
+      "orderID": "ORD-0621",
+      "itemID": "INV-SURG-05",
+      "itemName": "Vascular Micro-Suture 6-0 Prolene (Box of 36)",
+      "quantity": 12,
+      "status": "PendingApproval",
+      "orderDate": "2026-11-16T19:26:00.621Z",
+      "requestedBy": "Autonomous InventoryAgent (Stock: 4 <= Reorder: 8)",
+      "approvedBy": null,
+      "urgency": "Routine",
+      "rationale": "Automated inventory replenishment triggered: Current stock of 4 Boxes fell below reorder threshold of 8."
+    },
+    "prevHash": "cf86a0da5bc6e567bb6c718d1d8f0801b9db311ebe2d273be5d3a1ec86698247",
+    "currentHash": "d8c34c647a1a9e5a2fd27e8a0ea0dc4625b51d766db4d1e2100e0766440fe04c",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 26,
+    "timestamp": "2026-11-16T19:26:05.619Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794857165619",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-001",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 17,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Non-ST Elevation Myocardial Infarction (NSTEMI) secondary to acu...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-16T19:26:05.619Z"
+    },
+    "prevHash": "d8c34c647a1a9e5a2fd27e8a0ea0dc4625b51d766db4d1e2100e0766440fe04c",
+    "currentHash": "a26579e21be47a385a21e6d7d95096ae8eb13a0cbd6d603e3e6a304a79d6e7e4",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 27,
+    "timestamp": "2026-11-17T04:00:08.829Z",
+    "actor": {
+      "userID": "usr-nur-001",
+      "name": "Sarah Jenkins, RN, BSN",
+      "role": "Nurse"
+    },
+    "action": "DOCTOR_ALLOTED_TO_PATIENT",
+    "details": {
+      "allotmentID": "alt-8826",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "doctorID": "usr-doc-006",
+      "doctorName": "Dr. Alistair Sterling",
+      "doctorSpecialization": "Radiology",
+      "doctorExperience": 20,
+      "reason": "Matched for Acute Coronary Syndrome / Suspected NSTEMI (20 yrs qualified experience)",
+      "priority": "Stat Emergency"
+    },
+    "prevHash": "a26579e21be47a385a21e6d7d95096ae8eb13a0cbd6d603e3e6a304a79d6e7e4",
+    "currentHash": "909a4ed181cfc33643d5a519208d34f5ca5c5e3dc23c47bdb0c4bf4b1df82890",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 28,
+    "timestamp": "2026-11-17T04:13:33.050Z",
+    "actor": {
+      "userID": "GEMINI_AI_AGENT",
+      "name": "Gemini Clinical Intelligence",
+      "role": "ClinicalAssistant"
+    },
+    "action": "GEMINI_DIAGNOSTIC_DRAFT_CREATED",
+    "details": {
+      "draftID": "draft-3045",
+      "patientID": "usr-pat-001",
+      "conditionDetected": "Acute Coronary Syndrome / Suspected NSTEMI",
+      "aiConfidence": 0.96,
+      "allotedDoctor": "Dr. Evelyn Reed",
+      "requiresHumanSignOff": true
+    },
+    "prevHash": "909a4ed181cfc33643d5a519208d34f5ca5c5e3dc23c47bdb0c4bf4b1df82890",
+    "currentHash": "4c6831bd36126dd682184aa6c708f424694c3086e9ad5236c065491563f6e5ad",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 29,
+    "timestamp": "2026-11-17T04:54:33.699Z",
+    "actor": {
+      "userID": "GEMINI_AI_AGENT",
+      "name": "Gemini Clinical Intelligence",
+      "role": "ClinicalAssistant"
+    },
+    "action": "GEMINI_DIAGNOSTIC_DRAFT_CREATED",
+    "details": {
+      "draftID": "draft-3687",
+      "patientID": "usr-pat-001",
+      "conditionDetected": "Acute Coronary Syndrome / Suspected NSTEMI",
+      "aiConfidence": 0.96,
+      "allotedDoctor": "Dr. Evelyn Reed",
+      "requiresHumanSignOff": true
+    },
+    "prevHash": "4c6831bd36126dd682184aa6c708f424694c3086e9ad5236c065491563f6e5ad",
+    "currentHash": "0be8d42ea91d340a0a4cb0155b2676d68155e5a464d81a0548c519a6274401ad",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 30,
+    "timestamp": "2026-11-17T04:55:17.529Z",
+    "actor": {
+      "userID": "usr-doc-001",
+      "name": "Dr. Evelyn Reed",
+      "role": "Doctor"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Doctor",
+      "email": "doctor@ahs.med"
+    },
+    "prevHash": "0be8d42ea91d340a0a4cb0155b2676d68155e5a464d81a0548c519a6274401ad",
+    "currentHash": "eb2d95843c45130618828a75799127ec4afda81b6097e6d12df9de3a8f7158fe",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 31,
+    "timestamp": "2026-11-17T05:04:35.155Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794891875155",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-3687",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 10,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Coronary Syndrome presentation consistent with NSTEMI. Markedly ...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-17T05:04:35.155Z"
+    },
+    "prevHash": "eb2d95843c45130618828a75799127ec4afda81b6097e6d12df9de3a8f7158fe",
+    "currentHash": "92233edc1094af0176bae6f4cba6f15aae4051c8e684c2f5f5ad831667db5048",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 32,
+    "timestamp": "2026-11-17T05:16:35.717Z",
+    "actor": {
+      "userID": "GEMINI_AI_AGENT",
+      "name": "Gemini Clinical Intelligence",
+      "role": "ClinicalAssistant"
+    },
+    "action": "GEMINI_DIAGNOSTIC_DRAFT_CREATED",
+    "details": {
+      "draftID": "draft-5710",
+      "patientID": "usr-pat-001",
+      "conditionDetected": "Acute Coronary Syndrome / Suspected NSTEMI",
+      "aiConfidence": 0.96,
+      "allotedDoctor": "Dr. Evelyn Reed",
+      "requiresHumanSignOff": true
+    },
+    "prevHash": "92233edc1094af0176bae6f4cba6f15aae4051c8e684c2f5f5ad831667db5048",
+    "currentHash": "feb76a4d7dc1c90cb3343fd998e9ce1c26b968a402be551db99fbf497965da83",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 33,
+    "timestamp": "2026-11-17T05:17:27.913Z",
+    "actor": {
+      "userID": "GEMINI_AI_AGENT",
+      "name": "Gemini Clinical Intelligence",
+      "role": "ClinicalAssistant"
+    },
+    "action": "GEMINI_DIAGNOSTIC_DRAFT_CREATED",
+    "details": {
+      "draftID": "draft-7905",
+      "patientID": "usr-pat-001",
+      "conditionDetected": "Acute Coronary Syndrome / Suspected NSTEMI",
+      "aiConfidence": 0.96,
+      "allotedDoctor": "Dr. Evelyn Reed",
+      "requiresHumanSignOff": true
+    },
+    "prevHash": "feb76a4d7dc1c90cb3343fd998e9ce1c26b968a402be551db99fbf497965da83",
+    "currentHash": "6fceb0ea738fa9f9e697f370d364e2950bf1232e0505d3cb87ecf52b803b80f2",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 34,
+    "timestamp": "2026-11-17T06:05:04.170Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794895504170",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-7905",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 47,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Coronary Syndrome presentation consistent with NSTEMI. Markedly ...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-17T06:05:04.170Z"
+    },
+    "prevHash": "6fceb0ea738fa9f9e697f370d364e2950bf1232e0505d3cb87ecf52b803b80f2",
+    "currentHash": "452ac310ffc29377fb7727a153741cf3cbb69c8263f116191994c87da7db0ce3",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 35,
+    "timestamp": "2026-11-17T06:05:04.173Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794895504173",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-5710",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 48,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Coronary Syndrome presentation consistent with NSTEMI. Markedly ...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-17T06:05:04.173Z"
+    },
+    "prevHash": "452ac310ffc29377fb7727a153741cf3cbb69c8263f116191994c87da7db0ce3",
+    "currentHash": "4262f6ba7cb735195c2a77f14ffa13170e27cda30fd8068857073d715878053e",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 36,
+    "timestamp": "2026-11-17T06:19:34.440Z",
+    "actor": {
+      "userID": "usr-pat-001",
+      "name": "Johnathan Vance",
+      "role": "Patient"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Patient",
+      "email": "patient@ahs.med"
+    },
+    "prevHash": "4262f6ba7cb735195c2a77f14ffa13170e27cda30fd8068857073d715878053e",
+    "currentHash": "1bc06755d1eba7ed344c91031d4d54b76879750130e17bd80cf82967fae3e14a",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 37,
+    "timestamp": "2026-11-17T06:19:42.025Z",
+    "actor": {
+      "userID": "AGENTIC_AI_AGENT",
+      "name": "Agentic Clinical Intelligence",
+      "role": "ClinicalAssistant"
+    },
+    "action": "AGENTIC_DIAGNOSTIC_DRAFT_CREATED",
+    "details": {
+      "draftID": "draft-2014",
+      "patientID": "usr-pat-001",
+      "conditionDetected": "Acute Coronary Syndrome / Suspected NSTEMI",
+      "aiConfidence": 0.96,
+      "allotedDoctor": "Dr. Evelyn Reed",
+      "attachmentsCount": 0,
+      "hasGeminiApiKey": true,
+      "requiresHumanSignOff": true
+    },
+    "prevHash": "1bc06755d1eba7ed344c91031d4d54b76879750130e17bd80cf82967fae3e14a",
+    "currentHash": "6244081851dc21608b3847516a9fbb6bf4348fee4056a7dfe4fa4e2bec4f03c6",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 38,
+    "timestamp": "2026-11-17T06:29:49.913Z",
+    "actor": {
+      "userID": "CLINICAL_SAFETY_MONITOR",
+      "name": "Escalation Watcher",
+      "role": "SafetyGuardrail"
+    },
+    "action": "CRITICAL_UNREVIEWED_ESCALATION_TRIGGERED",
+    "details": {
+      "alertID": "ESC-1794896989913",
+      "type": "CRITICAL_CLINICAL_ESCALATION",
+      "draftID": "draft-2014",
+      "patientID": "usr-pat-001",
+      "patientName": "Johnathan Vance",
+      "elapsedMinutes": 10,
+      "message": "URGENT ESCALATION: Critical finding for patient Johnathan Vance (Acute Coronary Syndrome presentation consistent with NSTEMI. Markedly ...) has remained UNREVIEWED for >10 minutes! Immediate physician attention required!",
+      "urgency": "HIGH_ESCALATION",
+      "timestamp": "2026-11-17T06:29:49.913Z"
+    },
+    "prevHash": "6244081851dc21608b3847516a9fbb6bf4348fee4056a7dfe4fa4e2bec4f03c6",
+    "currentHash": "f285c3c0160231a266107cae1fe58053675b89c21918125b21de5db57ee60f2c",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 39,
+    "timestamp": "2026-11-17T06:48:47.180Z",
+    "actor": {
+      "userID": "usr-pat-001",
+      "name": "Johnathan Vance",
+      "role": "Patient"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Patient",
+      "email": "patient@ahs.med"
+    },
+    "prevHash": "f285c3c0160231a266107cae1fe58053675b89c21918125b21de5db57ee60f2c",
+    "currentHash": "ef1c0a72c195d7f624ebb5cdc742fda3d1c3a847769880232f71cc1dadc59cdb",
+    "tamperProofValid": true
+  },
+  {
+    "entryIndex": 40,
+    "timestamp": "2026-11-18T04:12:18.132Z",
+    "actor": {
+      "userID": "usr-doc-001",
+      "name": "Dr. Evelyn Reed",
+      "role": "Doctor"
+    },
+    "action": "DEMO_ROLE_AUTHENTICATED",
+    "details": {
+      "role": "Doctor",
+      "email": "doctor@ahs.med"
+    },
+    "prevHash": "ef1c0a72c195d7f624ebb5cdc742fda3d1c3a847769880232f71cc1dadc59cdb",
+    "currentHash": "c616a3399d28d5b4537b071948a430831d90809b46271da3b1f94b14903a3327",
+    "tamperProofValid": true
+  }
+]

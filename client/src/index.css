@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #0284c7;
+  --primary-glow: rgba(2, 132, 199, 0.25);
+  --emerald: #059669;
+  --rose: #e11d48;
+  --amber: #d97706;
+  --indigo: #4f46e5;
+  --bg-light: #f8fafc;
+  --card-light: #ffffff;
+  --border-light: #e2e8f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-light);
+  color: #0f172a;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Light-Themed Clean Clinical Panels */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  color: #0f172a;
+}
+
+.glass-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #0f172a;
+}
+
+.glass-card:hover {
+  border-color: #7dd3fc;
+  box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.12), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+}
+
+.glass-button {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-button:hover {
+  background: #f0f9ff;
+  border-color: #38bdf8;
+  color: #0284c7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -2px rgba(2, 132, 199, 0.15);
+}
+
+.glass-button.active {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  border-color: #0284c7;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+  color: #ffffff;
+}
+
+/* Light Theme Contrast Overrides for Clinical Consoles */
+.glass-panel .text-white,
+.glass-card .text-white {
+  color: #0f172a !important;
+}
+
+.glass-panel .text-slate-400,
+.glass-card .text-slate-400 {
+  color: #64748b !important;
+}
+
+.glass-panel .text-slate-300,
+.glass-card .text-slate-300 {
+  color: #475569 !important;
+}
+
+.glass-panel .text-slate-200,
+.glass-card .text-slate-200 {
+  color: #334155 !important;
+}
+
+.glass-panel .text-slate-100,
+.glass-card .text-slate-100 {
+  color: #1e293b !important;
+}
+
+.glass-panel .border-slate-800,
+.glass-card .border-slate-800,
+.glass-panel .border-slate-700,
+.glass-card .border-slate-700 {
+  border-color: #e2e8f0 !important;
+}
+
+.glass-panel .bg-slate-900\/80,
+.glass-panel .bg-slate-900\/60,
+.glass-panel .bg-slate-900\/70,
+.glass-panel .bg-slate-900\/90,
+.glass-panel .bg-slate-900,
+.glass-card .bg-slate-900\/80,
+.glass-card .bg-slate-900 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.glass-panel .bg-slate-950\/80,
+.glass-panel .bg-slate-950,
+.glass-card .bg-slate-950 {
+  background-color: #f1f5f9 !important;
+}
+
+.glass-panel .bg-slate-800\/60,
+.glass-panel .bg-slate-800\/80,
+.glass-panel .bg-slate-800,
+.glass-card .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+.glass-panel .bg-amber-950\/40,
+.bg-amber-950\/40 {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #92400e !important;
+}
+
+.bg-amber-950\/40 .text-white {
+  color: #78350f !important;
+}
+
+.bg-amber-950\/40 .text-amber-300 {
+  color: #b45309 !important;
+}
+
+.glass-panel .bg-rose-950\/40,
+.bg-rose-950\/40,
+.bg-rose-950\/90 {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #9f1239 !important;
+}
+
+.bg-rose-950\/40 .text-rose-300,
+.bg-rose-950\/90 .text-rose-200 {
+  color: #be123c !important;
+}
+
+.bg-rose-950\/90 .text-white {
+  color: #881337 !important;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0284c7;
+}
+
+.mono {
+  font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.4);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(2, 132, 199, 0);
+  }
+  100% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0);
+  }
+}
+
+.badge-pulse {
+  animation: pulse-ring 2s infinite;
+}

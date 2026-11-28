@@ -1,0 +1,30 @@
+{
+  "name": "ahs",
+  "version": "1.0.0",
+  "description": "Agentic Hospital System (AHS) with 3D Three.js Digital Twin & Multi-Agent Backend",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "node server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "test": "echo \"Ready\""
+  },
+  "keywords": [
+    "hospital",
+    "multi-agent",
+    "threejs",
+    "digital-twin",
+    "fhir",
+    "audit-log"
+  ],
+  "author": "Google DeepMind Team",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "socket.io": "^4.8.4"
+  }
+}
